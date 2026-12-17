@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESC 한 번에 창이 전부 닫히고 일시정지까지 열린다 | 김호준</title>
+<meta name="description" content="Unity 게임 클라이언트 프로그래머 김호준 포트폴리오">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../index.html"><span class="dot"></span>김호준 <small>게임 클라이언트 프로그래머</small></a>
+  <nav>
+    <a href="../index.html#games">게임 · 문제 해결</a>
+    <a href="../index.html#stack">기술</a>
+    <a href="../index.html#contact">연락처</a>
+  </nav>
+</div></header>
+
+<main class="wrap" style="--c:var(--sr)">
+  <div class="crumb"><a href="../index.html#games">게임 목록</a> / <a href="../projects/shotgun-and-run.html">Shotgun and Run</a> / 문제 해결</div>
+  <div class="dtitle">
+    <div class="kind">Shotgun and Run · 문제 해결</div>
+    <h1>ESC 한 번에 창이 전부 닫히고 일시정지까지 열린다</h1>
+    <p class="sum"><b style="color:var(--c);font-size:24px;font-weight:800">LIFO 스택</b>&nbsp; ESC 처리를 한 곳으로</p>
+  </div>
+  <div class="big"><img src="../img/shotgun/playtest.gif" alt="창고·강화 창이 겹치는 쉘터 화면"></div>
+  <p class="cap">창고·강화 창이 겹치는 쉘터 화면</p>
+
+  <div class="part" style="margin-top:40px;padding-top:40px">
+    <dl class="flow">
+      <div><dt>상황</dt><dd>인벤토리·창고·설정창이 각자 ESC를 처리해, 여러 창이 열려 있으면 한꺼번에 닫히거나 창고를 닫는 바로 그 프레임에 일시정지 메뉴가 같이 열렸습니다.</dd></div>
+      <div><dt>목표</dt><dd>ESC 한 번에 가장 최근 창 하나만 닫히고, 닫은 프레임과 컷씬 중에는 일시정지 메뉴가 열리지 않을 것.</dd></div>
+      <div><dt>한 일</dt><dd><code>IPopupUI</code> + <code>PopupManager</code> LIFO 스택으로 ESC 처리를 모으고, 닫은 프레임 번호로 중복 입력을 막았습니다.</dd></div>
+      <div><dt>결과</dt><dd>모든 팝업이 같은 규칙으로 역순 닫힘, 새 팝업은 인터페이스만 구현하면 됨.</dd></div>
+    </dl>
+  </div>
+
+  <div class="part prose" style="margin-top:0">
+    <h2>어떻게 풀었나</h2>
+    <p><b>구조</b> — 각 팝업은 <code>IPopupUI</code>(<code>IsOpen</code>, <code>Close()</code>)만 구현하고 열릴 때 <code>PopupManager</code>에 등록합니다. ESC는 <code>TryCloseTopPopup()</code>이 먼저 처리하고, 닫을 팝업이 없을 때만 일시정지 메뉴로 넘어갑니다.</p>
+<p><b>동일 프레임 가드</b> — 닫은 프레임 번호를 기록해, 일시정지 메뉴는 <code>WasAnyPopupClosedThisFrame</code>이 참이면 열리지 않습니다.</p>
+<p><b>파괴된 참조 정리</b> — 씬 전환으로 팝업이 사라져도 스택에 남지 않도록 닫기 전에 정리합니다.</p>
+    <pre><code>public static bool WasAnyPopupClosedThisFrame =&gt; _lastClosedFrame == Time.frameCount;
+
+public static bool TryCloseTopPopup()
+{
+    CleanUpDeadReferences();
+    for (int i = _activePopups.Count - 1; i &gt;= 0; i--)
+    {
+        IPopupUI popup = _activePopups[i];
+        if (popup != null &amp;&amp; popup.IsOpen)
+        {
+            _activePopups.RemoveAt(i);
+            _lastClosedFrame = Time.frameCount;
+            popup.Close();
+            return true;
+        }
+    }
+    return false;
+}</code></pre>
+    
+    
+  </div>
+
+  <div class="pager">
+    <a href="smart-tooltip.html"><span>← Shotgun and Run의 다른 문제</span><b>툴팁이 화면 밖으로 잘리고 호버마다 GC가 생긴다</b></a>
+    <a href="quickslot-lock.html"><span>Shotgun and Run의 다른 문제 →</span><b>마지막 소모품을 쓰면 총이 나가지 않는다</b></a>
+  </div>
+</main>
+<footer><div class="wrap"><span>© 2026 김호준</span><span>Unity · C#</span></div></footer>
+<script>
+// 컴퓨터에서 파일로 바로 열면(file://) 유튜브가 '오류 153'을 내므로 썸네일 링크로 대신 보여준다. github.io에서는 그대로 재생된다.
+function ytFallback(root){ if(location.protocol!=='file:')return;
+  (root||document).querySelectorAll('iframe[src*="youtube"]').forEach(f=>{const id=f.src.split('/embed/')[1].split('?')[0];
+    const a=document.createElement('a');a.href='https://www.youtube.com/watch?v='+id;a.target='_blank';a.className='ytfb';
+    a.innerHTML='<img src="https://img.youtube.com/vi/'+id+'/hqdefault.jpg" alt=""><span>▶ 유튜브에서 보기</span>';f.replaceWith(a);});}
+ytFallback();
+</script>
+</body>
+</html>

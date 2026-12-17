@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>적 40마리를 한 번에 잡는 순간 프레임이 튄다 | 김호준</title>
+<meta name="description" content="Unity 게임 클라이언트 프로그래머 김호준 포트폴리오">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../index.html"><span class="dot"></span>김호준 <small>게임 클라이언트 프로그래머</small></a>
+  <nav>
+    <a href="../index.html#games">게임 · 문제 해결</a>
+    <a href="../index.html#stack">기술</a>
+    <a href="../index.html#contact">연락처</a>
+  </nav>
+</div></header>
+
+<main class="wrap" style="--c:var(--bb)">
+  <div class="crumb"><a href="../index.html#games">게임 목록</a> / <a href="../projects/bonebreaker.html">BoneBreaker</a> / 문제 해결</div>
+  <div class="dtitle">
+    <div class="kind">BoneBreaker · 문제 해결</div>
+    <h1>적 40마리를 한 번에 잡는 순간 프레임이 튄다</h1>
+    <p class="sum"><b style="color:var(--c);font-size:24px;font-weight:800">24.6 → 14.0ms</b>&nbsp; 동시 처치 최대 프레임</p>
+  </div>
+  <div class="big"><img src="../img/bonebreaker/02_kill_whirlwind.webp" alt="회전베기로 9마리 동시 처치 → 뼈 흩어짐 → 디졸브"></div>
+  <p class="cap">회전베기로 9마리 동시 처치 → 뼈 흩어짐 → 디졸브</p>
+
+  <div class="part" style="margin-top:40px;padding-top:40px">
+    <dl class="flow">
+      <div><dt>상황</dt><dd>적을 한꺼번에 많이 잡는 순간 끊김이 느껴졌지만, 에디터에서는 다른 시스템의 GC(프레임당 약 100KB)에 묻혀 원인을 특정하기 어려웠습니다.</dd></div>
+      <div><dt>목표</dt><dd>추측 대신 개발 빌드에서 같은 장면을 반복 측정하고, 평균이 아닌 최대 프레임으로 60FPS 예산(16.7ms)을 넘는 장면만 고칩니다.</dd></div>
+      <div><dt>한 일</dt><dd>실행 인자 하나로 도는 빌드 자동 벤치마크를 만들고, 첫 사망 때의 조각 생성을 풀 로딩 시점으로 옮겼습니다.</dd></div>
+      <div><dt>결과</dt><dd>40마리 동시 처치 최대 프레임 24.6 → 14.0ms, 측정한 모든 장면이 16.7ms 안.</dd></div>
+    </dl>
+  </div>
+
+  <div class="part prose" style="margin-top:0">
+    <h2>어떻게 풀었나</h2>
+    <p><b>자동 벤치마크</b> — 실행 인자 <code>-enemyBench</code> 하나로 던전의 가장 넓은 방에서 적 0 → Minion 20 → 40 → 40마리 동시 처치 × 3 → 특수 몬스터 섞기, 그리고 스폰 디렉터를 켜고 주 경로를 60초 걷는 장면을 차례로 측정해 파일로 남깁니다.</p>
+<p><b>원인 찾기</b> — 동시 처치 <b>1회차만</b> 24.6ms이고 2·3회차는 12ms 이하였습니다. 적이 죽을 때 흩어지는 뼈 조각을 '처음 죽을 때' 만들고 이후 재사용하는 구조라, 여러 마리가 처음 죽는 순간이 겹치면 조각 생성 비용(마리당 약 0.33ms)이 한 프레임에 몰린 것이었습니다.</p>
+<p><b>해결</b> — 풀을 미리 만드는 로딩 시점에 조각도 함께 만들었습니다.</p>
+    <pre><code>private EnemyController Create(EnemyController prefab, EnemyType type)
+{
+    EnemyController enemy = Instantiate(prefab, _inactiveRoot);
+    enemy.Pool = this;
+    enemy.ReturnRequested += Despawn;
+    _origin.Add(enemy, type);
+    // 사망 조각은 처음 죽을 때가 아니라 만들 때(미리 만들기 = 로딩 중) 준비한다
+    if (enemy.TryGetComponent(out BoneScatter scatter))
+        scatter.Prewarm();
+    return enemy;
+}</code></pre>
+    <table><tr><th>측정 항목 (개발 빌드, 1920×1080)</th><th>Before</th><th>After</th></tr><tr><td>40마리 동시 처치 최대 프레임</td><td>24.6ms</td><td class=after>14.0ms</td></tr><tr><td>특수 몬스터 섞기 최대 프레임</td><td>24.3ms</td><td class=after>12.8ms</td></tr><tr><td>60초 주행 중 16.7ms 초과 프레임</td><td>—</td><td class=after>0 / 14,074</td></tr><tr><td>프레임당 GC 할당</td><td>—</td><td class=after>약 1.1KB</td></tr></table>
+    <p style="font-size:14px;color:var(--muted)"><b>고치지 않은 것</b> — Minion 40마리가 더하는 렌더 비용(GPU +0.06ms)과 적 AI 일괄 처리(전체 0.08ms)는 작아서 구조를 바꾸지 않았습니다. 측정 PC: i9-14900HX, RTX 4060 노트북.</p>
+  </div>
+
+  <div class="pager">
+    <a href="crowd-ai.html"><span>← BoneBreaker의 다른 문제</span><b>Minion들이 한 점에 뭉쳐 서로 길을 막는다</b></a>
+    <a href="spawn-director.html"><span>BoneBreaker의 다른 문제 →</span><b>벽 많은 던전에서 적이 나오지 않는다</b></a>
+  </div>
+</main>
+<footer><div class="wrap"><span>© 2026 김호준</span><span>Unity · C#</span></div></footer>
+<script>
+// 컴퓨터에서 파일로 바로 열면(file://) 유튜브가 '오류 153'을 내므로 썸네일 링크로 대신 보여준다. github.io에서는 그대로 재생된다.
+function ytFallback(root){ if(location.protocol!=='file:')return;
+  (root||document).querySelectorAll('iframe[src*="youtube"]').forEach(f=>{const id=f.src.split('/embed/')[1].split('?')[0];
+    const a=document.createElement('a');a.href='https://www.youtube.com/watch?v='+id;a.target='_blank';a.className='ytfb';
+    a.innerHTML='<img src="https://img.youtube.com/vi/'+id+'/hqdefault.jpg" alt=""><span>▶ 유튜브에서 보기</span>';f.replaceWith(a);});}
+ytFallback();
+</script>
+</body>
+</html>

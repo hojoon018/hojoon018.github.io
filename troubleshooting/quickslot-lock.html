@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>마지막 소모품을 쓰면 총이 나가지 않는다 | 김호준</title>
+<meta name="description" content="Unity 게임 클라이언트 프로그래머 김호준 포트폴리오">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../index.html"><span class="dot"></span>김호준 <small>게임 클라이언트 프로그래머</small></a>
+  <nav>
+    <a href="../index.html#games">게임 · 문제 해결</a>
+    <a href="../index.html#stack">기술</a>
+    <a href="../index.html#contact">연락처</a>
+  </nav>
+</div></header>
+
+<main class="wrap" style="--c:var(--sr)">
+  <div class="crumb"><a href="../index.html#games">게임 목록</a> / <a href="../projects/shotgun-and-run.html">Shotgun and Run</a> / 문제 해결</div>
+  <div class="dtitle">
+    <div class="kind">Shotgun and Run · 문제 해결</div>
+    <h1>마지막 소모품을 쓰면 총이 나가지 않는다</h1>
+    <p class="sum"><b style="color:var(--c);font-size:24px;font-weight:800">사격 잠김 해결</b>&nbsp; 치명적 진행 불가 버그</p>
+  </div>
+  <div class="big"><img src="../img/shotgun/17_vignette-2.gif" alt="소모품 퀵슬롯(하단)과 전투 HUD"></div>
+  <p class="cap">소모품 퀵슬롯(하단)과 전투 HUD</p>
+
+  <div class="part" style="margin-top:40px;padding-top:40px">
+    <dl class="flow">
+      <div><dt>상황</dt><dd>퀵슬롯에서 소모품을 고르면 사격 대신 소모품 모드가 되는데, 마지막 하나를 쓴 뒤에도 선택이 풀리지 않아 플레이어가 총을 쏠 수 없었습니다. 씬 전환 때 플레이어가 UI보다 늦게 생성되면 참조가 비기도 했습니다.</dd></div>
+      <div><dt>목표</dt><dd>0개가 되면 선택을 해제해 기본 무기로 돌아가고, 씬 로드 순서와 상관없이 UI가 플레이어 인벤토리를 찾을 것.</dd></div>
+      <div><dt>한 일</dt><dd>참조를 필요한 시점에 채우는 <code>ResolveDependencies</code>로 바꾸고, 수량 변경 이벤트를 구독해 0개면 선택을 해제했습니다.</dd></div>
+      <div><dt>결과</dt><dd>소진 직후 바로 사격 가능, 쉘터 ↔ 던전 간 퀵슬롯 유지, 생환 시 저장 / 사망 시 초기화.</dd></div>
+    </dl>
+  </div>
+
+  <div class="part prose" style="margin-top:0">
+    <h2>어떻게 풀었나</h2>
+    <p>참조를 Awake에서 한 번에 잡지 않고, 필요한 시점에 플레이어에서 찾아 채우도록 바꿨습니다. 이후 인벤토리의 수량 변경 이벤트를 구독해, 선택된 슬롯이 0개가 되면 <code>ConsumableSelectionController</code>의 선택을 해제합니다. 쉘터에서도 클릭과 단축키(1·2·3)로 토글되도록 같은 컨트롤러에 연결했습니다.</p>
+    <pre><code>public bool ResolveDependencies()
+{
+    if (_inventory != null &amp;&amp; _selectionController != null)
+        return true;
+
+    var player = Player.Player.PlayerInstance;
+    if (player != null)
+    {
+        _inventory ??= player.ConsumableInventory ?? player.GetComponent&lt;PlayerConsumableInventory&gt;();
+        _selectionController ??= player.GetComponentInChildren&lt;ConsumableSelectionController&gt;();
+        return _inventory != null &amp;&amp; _selectionController != null;
+    }
+    return false;
+}</code></pre>
+    
+    
+  </div>
+
+  <div class="pager">
+    <a href="esc-popup-stack.html"><span>← Shotgun and Run의 다른 문제</span><b>ESC 한 번에 창이 전부 닫히고 일시정지까지 열린다</b></a>
+    <a href="smart-tooltip.html"><span>Shotgun and Run의 다른 문제 →</span><b>툴팁이 화면 밖으로 잘리고 호버마다 GC가 생긴다</b></a>
+  </div>
+</main>
+<footer><div class="wrap"><span>© 2026 김호준</span><span>Unity · C#</span></div></footer>
+<script>
+// 컴퓨터에서 파일로 바로 열면(file://) 유튜브가 '오류 153'을 내므로 썸네일 링크로 대신 보여준다. github.io에서는 그대로 재생된다.
+function ytFallback(root){ if(location.protocol!=='file:')return;
+  (root||document).querySelectorAll('iframe[src*="youtube"]').forEach(f=>{const id=f.src.split('/embed/')[1].split('?')[0];
+    const a=document.createElement('a');a.href='https://www.youtube.com/watch?v='+id;a.target='_blank';a.className='ytfb';
+    a.innerHTML='<img src="https://img.youtube.com/vi/'+id+'/hqdefault.jpg" alt=""><span>▶ 유튜브에서 보기</span>';f.replaceWith(a);});}
+ytFallback();
+</script>
+</body>
+</html>

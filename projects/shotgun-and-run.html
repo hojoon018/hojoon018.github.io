@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shotgun and Run | 김호준</title>
+<meta name="description" content="Unity 게임 클라이언트 프로그래머 김호준 포트폴리오">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../index.html"><span class="dot"></span>김호준 <small>게임 클라이언트 프로그래머</small></a>
+  <nav>
+    <a href="../index.html#games">게임 · 문제 해결</a>
+    <a href="../index.html#stack">기술</a>
+    <a href="../index.html#contact">연락처</a>
+  </nav>
+</div></header>
+
+<main class="wrap" style="--c:var(--sr)">
+  <div class="crumb"><a href="../index.html#games">게임 목록</a> / Shotgun and Run</div>
+  <div class="dtitle">
+    <div class="kind">UI 프로그래머</div>
+    <h1>Shotgun and Run</h1>
+    <p class="sum">4주 팀 프로젝트에서 인게임 HUD부터 인벤토리·창고·제작·다이얼로그·팝업까지 UI 전 영역을 단독 담당했고, 이벤트 기반 구조와 버퍼 재사용으로 UI 결합도와 런타임 GC 할당을 줄였습니다.</p>
+    <div class="links"><a class="btn" href="https://drive.google.com/drive/folders/198jQbHSG8Qv_1zSOV1CjjVYsCzqKupom?usp=drive_link" target="_blank" rel="noopener">▶ 플레이</a><a class="btn" href="https://www.youtube.com/watch?v=wpbb_FIQQbo" target="_blank" rel="noopener">🎞 트레일러</a><a class="btn" href="https://github.com/hojoon018/shotgun-and-run" target="_blank" rel="noopener">GitHub</a></div>
+  </div>
+  <div class="big"><iframe src="https://www.youtube-nocookie.com/embed/wpbb_FIQQbo?rel=0" title="Shotgun and Run 트레일러" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+  <dl class="info"><div><dt>장르 / 플랫폼</dt><dd>2D 탑다운 익스트랙션 슈터 · PC / WebGL</dd></div><div><dt>기간 / 팀</dt><dd>2026.09.17 – 10.14 · 기획 1, 클라 3</dd></div><div><dt>엔진</dt><dd>Unity 6000.3 · C#</dd></div><div><dt>기여 규모</dt><dd>Git 커밋 180건</dd></div></dl>
+  <div class="gallery"><figure><img src="../img/shotgun/01_shotgun-engage.gif" alt="전투 HUD — 체력·탄창·대시" loading="lazy"><figcaption>전투 HUD — 체력·탄창·대시</figcaption></figure><figure><img src="../img/shotgun/12_loot-chest.gif" alt="루트 상자 · 인벤토리 드래그 앤 드롭" loading="lazy"><figcaption>루트 상자 · 인벤토리 드래그 앤 드롭</figcaption></figure><figure><img src="../img/shotgun/playtest.gif" alt="쉘터 무기 강화" loading="lazy"><figcaption>쉘터 무기 강화</figcaption></figure><figure><img src="../img/shotgun/17_vignette-2.gif" alt="빈사 상태 비네트 피드백" loading="lazy"><figcaption>빈사 상태 비네트 피드백</figcaption></figure></div>
+
+  <div class="part">
+    <h2>해결한 문제</h2>
+    <div class="game" style="margin:0"><div class="issues" style="border:0;padding:12px">
+      <a class="issue" href="../troubleshooting/esc-popup-stack.html">
+        <div class="q">ESC 한 번에 창이 전부 닫히고 일시정지까지 열린다<small>팝업 LIFO 스택으로 ESC 처리를 한 곳에 모으기</small></div>
+        <div class="r">LIFO 스택<small>ESC 처리를 한 곳으로</small></div><span class="ar">→</span>
+      </a>
+      <a class="issue" href="../troubleshooting/quickslot-lock.html">
+        <div class="q">마지막 소모품을 쓰면 총이 나가지 않는다<small>수량 이벤트를 구독해 0개가 되면 선택 해제</small></div>
+        <div class="r">사격 잠김 해결<small>치명적 진행 불가 버그</small></div><span class="ar">→</span>
+      </a>
+      <a class="issue" href="../troubleshooting/smart-tooltip.html">
+        <div class="q">툴팁이 화면 밖으로 잘리고 호버마다 GC가 생긴다<small>피벗 자동 반전과 리스트·문자열 버퍼 재사용</small></div>
+        <div class="r">Zero-GC 호버<small>리스트·문자열 반복 할당 제거</small></div><span class="ar">→</span>
+      </a></div></div>
+  </div>
+
+  <div class="part">
+    <h2>구현한 것</h2>
+    <div class="sys"><div><h3>다이얼로그 시스템</h3><p>대화 진행은 MonoBehaviour에 의존하지 않는 순수 C# <code>DialogueSession</code>, 표시·타이핑·입력·일시정지는 <code>IDialogueView</code>·<code>ITextAnimator</code>·<code>IDialogueInputProvider</code>·<code>ITimePauseHandler</code>로 분리해, 연출이나 일시정지 방식을 바꿀 때 해당 구현체만 교체합니다.</p></div><div><h3>전투 HUD</h3><p>체력/아머 하트, 대시 충전(<code>PlayerDash</code> 수정 없이 <code>DashStarted</code>·<code>DashCharged</code> 이벤트 구독), 탄창, 60초 미만 붉은 펄스 탈출 타이머, 빈사 비네트, 루팅 프로그레스바.</p></div><div><h3>쉘터 강화 · 제작</h3><p>무기 파츠 강화와 소모품 제작 UI, 재료가 줄면 열린 창고가 즉시 갱신. 하드코딩된 파츠 정보를 <code>WeaponUpgradeCatalogSO</code>로 이전.</p></div><div><h3>미니맵 · 결과창 · 사운드</h3><p>Tab 전체 지도와 미니맵 마커, 전리품 수에 맞춘 결과창 가변 스크롤, AudioMixer 볼륨 설정.</p></div><div><h3>성능 · 구조 개선</h3><p>입력: 매 프레임 폴링 → <code>InputAction</code> 이벤트 · 메모리: 호버마다 생성 → 캐싱 버퍼 재사용 · 해상도: 16:9 외 깨짐 → <code>CanvasScaler</code> + 동적 레이아웃 · 결합도: UI가 로직 직접 참조 → 이벤트/인터페이스/SO</p></div><div><h3>협업</h3><p>게임 로직 스크립트를 고치지 않고 이벤트 구독만으로 HUD를 붙여 다른 클라이언트 팀원과 충돌을 줄였습니다.</p></div></div>
+  </div>
+
+  <div class="part prose">
+    <h2>돌아보며</h2>
+    <p><b>잘한 점</b></p><ul><li>게임 로직을 고치지 않고 이벤트 구독만으로 HUD를 붙여 팀원 작업과 충돌을 줄였다.</li><li>ESC·툴팁처럼 여러 UI가 공유하는 동작을 한 곳으로 모았다.</li></ul>
+    <p><b>다시 한다면</b></p><ul><li>GC·프레임 개선은 처음부터 Profiler로 Before/After를 기록하겠다.</li><li>씬 간 수명주기는 구현 초기에 상태 다이어그램으로 정리하겠다.</li></ul>
+  </div>
+
+  <div class="pager">
+    <a href="../index.html#games"><span>← 처음으로</span><b>게임 목록</b></a>
+    <a href="bonebreaker.html"><span>다른 게임 →</span><b>BoneBreaker</b></a>
+  </div>
+</main>
+<footer><div class="wrap"><span>© 2026 김호준</span><span>Unity · C#</span></div></footer>
+<script>
+// 컴퓨터에서 파일로 바로 열면(file://) 유튜브가 '오류 153'을 내므로 썸네일 링크로 대신 보여준다. github.io에서는 그대로 재생된다.
+function ytFallback(root){ if(location.protocol!=='file:')return;
+  (root||document).querySelectorAll('iframe[src*="youtube"]').forEach(f=>{const id=f.src.split('/embed/')[1].split('?')[0];
+    const a=document.createElement('a');a.href='https://www.youtube.com/watch?v='+id;a.target='_blank';a.className='ytfb';
+    a.innerHTML='<img src="https://img.youtube.com/vi/'+id+'/hqdefault.jpg" alt=""><span>▶ 유튜브에서 보기</span>';f.replaceWith(a);});}
+ytFallback();
+</script>
+</body>
+</html>

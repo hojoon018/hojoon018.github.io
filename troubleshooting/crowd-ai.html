@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minion들이 한 점에 뭉쳐 서로 길을 막는다 | 김호준</title>
+<meta name="description" content="Unity 게임 클라이언트 프로그래머 김호준 포트폴리오">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../index.html"><span class="dot"></span>김호준 <small>게임 클라이언트 프로그래머</small></a>
+  <nav>
+    <a href="../index.html#games">게임 · 문제 해결</a>
+    <a href="../index.html#stack">기술</a>
+    <a href="../index.html#contact">연락처</a>
+  </nav>
+</div></header>
+
+<main class="wrap" style="--c:var(--bb)">
+  <div class="crumb"><a href="../index.html#games">게임 목록</a> / <a href="../projects/bonebreaker.html">BoneBreaker</a> / 문제 해결</div>
+  <div class="dtitle">
+    <div class="kind">BoneBreaker · 문제 해결</div>
+    <h1>Minion들이 한 점에 뭉쳐 서로 길을 막는다</h1>
+    <p class="sum"><b style="color:var(--c);font-size:24px;font-weight:800">14 → 26~29회</b>&nbsp; 걷는 플레이어를 때린 공격</p>
+  </div>
+  <div class="big"><img src="../img/bonebreaker/01_minion_surround.webp" alt="Minion 무리 — 둘러싸고 번갈아 치고 빠지기"></div>
+  <p class="cap">Minion 무리 — 둘러싸고 번갈아 치고 빠지기</p>
+
+  <div class="part" style="margin-top:40px;padding-top:40px">
+    <dl class="flow">
+      <div><dt>상황</dt><dd>모든 Minion이 같은 NavMesh 경로로 한 줄로 다가와 대상 근처에 뭉쳤고, 공격 자리(슬롯)를 못 받은 대기자는 걷는 플레이어를 거의 때리지 못했습니다.</dd></div>
+      <div><dt>목표</dt><dd>멀리서는 여러 방향으로 갈라져 다가오고, 대기자는 고르게 퍼지며, 자리가 없어도 공격 거리 안이면 때릴 수 있을 것.</dd></div>
+      <div><dt>한 일</dt><dd>서는 자리(슬롯)와 공격 권한(토큰)을 분리하고, 적마다 접근 각도를 비틀고, 대기 자리를 각도 차 기준으로 골랐습니다.</dd></div>
+      <div><dt>결과</dt><dd>옆 퍼짐 1.51 → 2.15m, 대기자 최소 각도 9.4° → 42°, 공격 14 → 26~29회.</dd></div>
+    </dl>
+  </div>
+
+  <div class="part prose" style="margin-top:0">
+    <h2>어떻게 풀었나</h2>
+    <p><b>슬롯과 토큰 분리</b> — 슬롯이 없는 대기자도 공격 거리 안에 들어오면 토큰을 받아 치고 빠집니다. 동시에 서서 때리는 수(최대 5)는 유지했습니다.</p>
+<p><b>접근 경로 비틀기</b> — 적마다 스폰 때 정한 방향 값(-1~1)만큼 대상 둘레로 최대 35° 돌린 지점을 노리게 해 나선형으로 다가오고, 6m 안에서는 곧장 붙습니다. 처음 시도한 '옆으로 최대 4m 벌리기'는 퍼짐이 1.51 → 1.43m로 효과가 없어 각도 방식으로 바꿨습니다.</p>
+<p><b>대기 자리 분산</b> — 후보 10곳 중 다른 대기자와의 최소 각도 차가 가장 크고, 대상과 사이에 벽이 없는 자리를 고릅니다.</p>
+    <pre><code>private Vector3 GetApproachPoint(Vector3 target)
+{
+    EnemyData data = _controller.Data;
+    if (data.ApproachSpreadAngle &lt;= 0f) return target;
+
+    Vector3 fromTarget = _controller.transform.position - target;
+    fromTarget.y = 0f;
+    float distance = fromTarget.magnitude;
+    Vector2 fade = data.ApproachSpreadFadeRange;
+    float amount = Mathf.InverseLerp(fade.x, fade.y, distance);
+    if (amount &lt;= 0f || distance &lt; 0.01f) return target;
+
+    // 적마다 다른 쪽으로, 멀수록 크게 돌린 방향의 앞쪽 지점을 노린다
+    float angle = _controller.ApproachSide * data.ApproachSpreadAngle * amount;
+    Vector3 direction = Quaternion.AngleAxis(angle, Vector3.up) * (fromTarget / distance);
+    Vector3 point = target + direction * (distance * data.ApproachLeadRatio);
+    return NavMesh.SamplePosition(point, out NavMeshHit hit, ApproachSampleRadius, NavMesh.AllAreas) ? hit.position : target;
+}</code></pre>
+    <table><tr><th>지표 (같은 시드 · 12마리)</th><th>Before</th><th>After</th></tr><tr><td>다가올 때 옆으로 퍼짐 (표준편차)</td><td>1.51m</td><td class=after>2.15m</td></tr><tr><td>대기자 사이 최소 각도</td><td>9.4°</td><td class=after>42°</td></tr><tr><td>걷는 플레이어를 때린 공격 수</td><td>14회</td><td class=after>26~29회</td></tr></table>
+    
+  </div>
+
+  <div class="pager">
+    <a href="spawn-director.html"><span>← BoneBreaker의 다른 문제</span><b>벽 많은 던전에서 적이 나오지 않는다</b></a>
+    <a href="frame-spike.html"><span>BoneBreaker의 다른 문제 →</span><b>적 40마리를 한 번에 잡는 순간 프레임이 튄다</b></a>
+  </div>
+</main>
+<footer><div class="wrap"><span>© 2026 김호준</span><span>Unity · C#</span></div></footer>
+<script>
+// 컴퓨터에서 파일로 바로 열면(file://) 유튜브가 '오류 153'을 내므로 썸네일 링크로 대신 보여준다. github.io에서는 그대로 재생된다.
+function ytFallback(root){ if(location.protocol!=='file:')return;
+  (root||document).querySelectorAll('iframe[src*="youtube"]').forEach(f=>{const id=f.src.split('/embed/')[1].split('?')[0];
+    const a=document.createElement('a');a.href='https://www.youtube.com/watch?v='+id;a.target='_blank';a.className='ytfb';
+    a.innerHTML='<img src="https://img.youtube.com/vi/'+id+'/hqdefault.jpg" alt=""><span>▶ 유튜브에서 보기</span>';f.replaceWith(a);});}
+ytFallback();
+</script>
+</body>
+</html>

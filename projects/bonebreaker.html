@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BoneBreaker | 김호준</title>
+<meta name="description" content="Unity 게임 클라이언트 프로그래머 김호준 포트폴리오">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../index.html"><span class="dot"></span>김호준 <small>게임 클라이언트 프로그래머</small></a>
+  <nav>
+    <a href="../index.html#games">게임 · 문제 해결</a>
+    <a href="../index.html#stack">기술</a>
+    <a href="../index.html#contact">연락처</a>
+  </nav>
+</div></header>
+
+<main class="wrap" style="--c:var(--bb)">
+  <div class="crumb"><a href="../index.html#games">게임 목록</a> / BoneBreaker</div>
+  <div class="dtitle">
+    <div class="kind">적(Enemy) AI · 전투 프로그래머</div>
+    <h1>BoneBreaker</h1>
+    <p class="sum">3주 팀 프로젝트에서 적 파트 전체를 단독 담당해 적 5종의 AI·전투·스폰·연출을 만들었고, 개발 빌드에서 먼저 측정해 적을 한꺼번에 잡을 때의 프레임 급등을 24.6ms → 14.0ms로 줄였습니다.</p>
+    <div class="links"><a class="btn" href="https://github.com/GA1-3DTeam-Project-4/3d-team04" target="_blank" rel="noopener">GitHub</a></div>
+  </div>
+  <div class="big"><video src="../video/bonebreaker-trailer.mp4" poster="../video/bonebreaker-poster.jpg" controls playsinline preload="metadata"></video></div>
+  <dl class="info"><div><dt>장르 / 플랫폼</dt><dd>쿼터뷰 3D 액션 로그라이트 · PC</dd></div><div><dt>기간 / 팀</dt><dd>2026.11.09 – 11.30 · 4인</dd></div><div><dt>엔진</dt><dd>Unity 6000.3 · C#</dd></div><div><dt>기여 규모</dt><dd>스크립트 65개 · 커밋 약 100건</dd></div></dl>
+  <div class="gallery"><figure><img src="../img/bonebreaker/01_minion_surround.webp" alt="Minion 무리 — 둘러싸고 번갈아 치고 빠지기" loading="lazy"><figcaption>Minion 무리 — 둘러싸고 번갈아 치고 빠지기</figcaption></figure><figure><img src="../img/bonebreaker/03_brute_charge.webp" alt="Brute — 돌진 경로 경고 → 돌진 → 넘어뜨림" loading="lazy"><figcaption>Brute — 돌진 경로 경고 → 돌진 → 넘어뜨림</figcaption></figure><figure><img src="../img/bonebreaker/05_rogue_pounce.webp" alt="Rogue — 착지 원 경고 → 덮치기 → 올라타기" loading="lazy"><figcaption>Rogue — 착지 원 경고 → 덮치기 → 올라타기</figcaption></figure><figure><img src="../img/bonebreaker/06_bomber_chain.webp" alt="폭탄병 — 자폭과 떨어진 폭탄의 연쇄 폭발" loading="lazy"><figcaption>폭탄병 — 자폭과 떨어진 폭탄의 연쇄 폭발</figcaption></figure></div>
+
+  <div class="part">
+    <h2>해결한 문제</h2>
+    <div class="game" style="margin:0"><div class="issues" style="border:0;padding:12px">
+      <a class="issue" href="../troubleshooting/frame-spike.html">
+        <div class="q">적 40마리를 한 번에 잡는 순간 프레임이 튄다<small>빌드 자동 벤치마크로 원인을 찾고 조각 생성을 로딩 시점으로</small></div>
+        <div class="r">24.6 → 14.0ms<small>동시 처치 최대 프레임</small></div><span class="ar">→</span>
+      </a>
+      <a class="issue" href="../troubleshooting/spawn-director.html">
+        <div class="q">벽 많은 던전에서 적이 나오지 않는다<small>무작위 방향 대신 NavMesh 진행 경로를 따라 자리 찾기</small></div>
+        <div class="r">59 → 22%<small>스폰 자리 찾기 실패율</small></div><span class="ar">→</span>
+      </a>
+      <a class="issue" href="../troubleshooting/crowd-ai.html">
+        <div class="q">Minion들이 한 점에 뭉쳐 서로 길을 막는다<small>서는 자리와 공격 권한을 분리하고 접근 각도를 비틀기</small></div>
+        <div class="r">14 → 26~29회<small>걷는 플레이어를 때린 공격</small></div><span class="ar">→</span>
+      </a></div></div>
+  </div>
+
+  <div class="part">
+    <h2>구현한 것</h2>
+    <div class="sys"><div><h3>적 AI 구조</h3><p>클래스형 상태 머신(<code>IEnemyState</code>) + 공통 <code>EnemyController</code> + 종류별 <code>EnemyBehaviour</code>. <code>NavMeshAgent</code>는 <code>EnemyMotor</code>만 만지고, 수치는 전부 ScriptableObject. 판정 타이밍은 애니메이션 이벤트 대신 타이머가 진행해 기획 수치를 바꿔도 모션과 판정이 어긋나지 않습니다. 결과적으로 특수 몬스터 4종을 공통 코드 수정 없이 상태 추가만으로 구현했습니다.</p></div><div><h3>특수 몬스터 4종</h3><p><b>Brute</b> 돌진·벽 충돌 기절, 체력 60/30%에서 갑옷 단계 변화 · <b>Rogue</b> 포물선 덮치기 → 올라타 붙잡기, 동료 구출 발차기(PlayableGraph) · <b>폭탄병</b> 자폭과 떨어진 폭탄 연쇄 · <b>마법사</b> 원거리 공격과 주변 적 가속 버프</p></div><div><h3>스폰 디렉터</h3><p>맵 진행률로 Minion 수(8→16)·체력 배율(1→1.8배)·특수 몬스터 해금을 정하고, 75초 템포 곡선(쉬기 → 오르기 → 몰려오기 → 쉬기)으로 압박을 조절합니다. 탈출 레버 기믹 중에는 템포를 고정합니다.</p></div><div><h3>피격 반응 · 사망 연출</h3><p>경직·끌림·밀림·넘어짐, Rigidbody 없이 직접 계산하는 뼈 흩어짐(<code>BakeMesh</code>) + 디졸브, 경사에서도 잘리지 않는 바닥 경고 표시.</p></div><div><h3>QA · 사운드</h3><p>플레이 테스트 봇으로 긴 플레이를 숫자로 확인, 기능마다 테스트 씬과 디버그 스포너. <code>NavMesh.Raycast</code>가 꼭짓점에서 법선 0 충돌을 내던 문제를 공용 판정 함수로 일괄 수정. 마지막 주에 게임 전체 효과음·배경음 담당.</p></div><div><h3>협업</h3><p>공용 코드·다른 파트 파일은 직접 고치지 않고 인터페이스(<code>IHealth</code>·<code>IDisplaceable</code>)로만 연결, 기능 브랜치와 <code>type: 설명 (작업ID)</code> 커밋 규칙.</p></div></div>
+  </div>
+
+  <div class="part prose">
+    <h2>돌아보며</h2>
+    <p><b>잘한 점</b></p><ul><li>최적화를 추측이 아닌 빌드 자동 벤치마크로 시작해, 실제 문제만 고치고 비용이 작은 곳은 그대로 뒀다.</li><li>무리 AI·스폰처럼 눈으로 판단하기 어려운 변화는 같은 시드·봇으로 Before/After 수치를 남겼다.</li></ul>
+    <p><b>다시 한다면</b></p><ul><li>저사양 PC에서도 같은 벤치마크를 돌려 목표 사양 기준으로 판단하겠다.</li><li>난이도 곡선은 초기에 봇으로 전체 플레이 길이를 먼저 재 두겠다.</li></ul>
+  </div>
+
+  <div class="pager">
+    <a href="../index.html#games"><span>← 처음으로</span><b>게임 목록</b></a>
+    <a href="shotgun-and-run.html"><span>다른 게임 →</span><b>Shotgun and Run</b></a>
+  </div>
+</main>
+<footer><div class="wrap"><span>© 2026 김호준</span><span>Unity · C#</span></div></footer>
+<script>
+// 컴퓨터에서 파일로 바로 열면(file://) 유튜브가 '오류 153'을 내므로 썸네일 링크로 대신 보여준다. github.io에서는 그대로 재생된다.
+function ytFallback(root){ if(location.protocol!=='file:')return;
+  (root||document).querySelectorAll('iframe[src*="youtube"]').forEach(f=>{const id=f.src.split('/embed/')[1].split('?')[0];
+    const a=document.createElement('a');a.href='https://www.youtube.com/watch?v='+id;a.target='_blank';a.className='ytfb';
+    a.innerHTML='<img src="https://img.youtube.com/vi/'+id+'/hqdefault.jpg" alt=""><span>▶ 유튜브에서 보기</span>';f.replaceWith(a);});}
+ytFallback();
+</script>
+</body>
+</html>

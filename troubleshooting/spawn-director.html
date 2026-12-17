@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>벽 많은 던전에서 적이 나오지 않는다 | 김호준</title>
+<meta name="description" content="Unity 게임 클라이언트 프로그래머 김호준 포트폴리오">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../index.html"><span class="dot"></span>김호준 <small>게임 클라이언트 프로그래머</small></a>
+  <nav>
+    <a href="../index.html#games">게임 · 문제 해결</a>
+    <a href="../index.html#stack">기술</a>
+    <a href="../index.html#contact">연락처</a>
+  </nav>
+</div></header>
+
+<main class="wrap" style="--c:var(--bb)">
+  <div class="crumb"><a href="../index.html#games">게임 목록</a> / <a href="../projects/bonebreaker.html">BoneBreaker</a> / 문제 해결</div>
+  <div class="dtitle">
+    <div class="kind">BoneBreaker · 문제 해결</div>
+    <h1>벽 많은 던전에서 적이 나오지 않는다</h1>
+    <p class="sum"><b style="color:var(--c);font-size:24px;font-weight:800">59 → 22%</b>&nbsp; 스폰 자리 찾기 실패율</p>
+  </div>
+  <div class="big"><img src="../img/bonebreaker/03_brute_charge.webp" alt="진행 방향 앞에서 등장한 Brute의 돌진"></div>
+  <p class="cap">진행 방향 앞에서 등장한 Brute의 돌진</p>
+
+  <div class="part" style="margin-top:40px;padding-top:40px">
+    <dl class="flow">
+      <div><dt>상황</dt><dd>플레이어 둘레 12~20m에서 무작위 방향으로 스폰 자리를 찾았는데, 쿼터뷰 던전은 화면 위쪽 30m가 대부분 벽이라 후보가 벽 속에 떨어졌습니다. 시작 구역에서는 후보의 75%가 벽 속이라 적이 아예 나오지 않았습니다.</dd></div>
+      <div><dt>목표</dt><dd>진행 방향 앞에서도, 플레이어에게 실제로 걸어올 수 있는 자리에서 적이 나오고, 경로 계산 비용이 한 프레임에 몰리지 않을 것.</dd></div>
+      <div><dt>한 일</dt><dd>방향 기반 탐색을 NavMesh 진행 경로 기반으로 바꾸고, 앞·옆·뒤를 가중 라운드 로빈으로 분배했습니다.</dd></div>
+      <div><dt>결과</dt><dd>앞쪽 스폰 6.5 → 26%, 실패율 59 → 22%, 막힌 벽 기믹 앞까지 온 Minion 0 → 14~18/18.</dd></div>
+    </dl>
+  </div>
+
+  <div class="part prose" style="margin-top:0">
+    <h2>어떻게 풀었나</h2>
+    <p><b>구조 분리</b> — 규칙(<code>SpawnDirector</code>), 위치(<code>SpawnPointFinder</code>, 순수 C#), 생명주기(<code>EnemyPool</code>), 템포(<code>TensionRhythm</code>)로 나눠 따로 고칠 수 있게 했습니다.</p>
+<p><b>경로 기반 스폰</b> — 두 구역 앞(뒤) 목표까지 NavMesh 경로를 따라가며 플레이어에게서 12~40m 떨어진, 걸어올 수 있는 자리를 찾습니다. 성공한 방향만 차례를 소모합니다.</p>
+<p><b>난이도 기준 변경</b> — 처음엔 '모은 뼈'를 진행률로 썼는데 초반 지역에서 뼈만 모아도 최대 난이도에 닿았습니다. 맵을 얼마나 나아갔는지(되돌아가도 줄지 않음)로 바꿔 깊이 들어갈수록 강해지게 했습니다.</p>
+<p><b>뒤처진 적 재배치 · 비용 분산</b> — 25m 넘게 떨어져 화면 밖에 3초 있거나 길이 끊긴 적은 풀로 돌려보내고 앞쪽에 새로 꺼냅니다. 자리 찾기는 한 프레임에 한 번만 합니다.</p>
+    
+    <table><tr><th>지표 (플레이 테스트 봇, 11/25)</th><th>Before</th><th>After</th></tr><tr><td>진행 방향 앞쪽에서 나온 비율</td><td>6.5%</td><td class=after>26%</td></tr><tr><td>자리 찾기 실패율</td><td>59%</td><td class=after>22%</td></tr><tr><td>막힌 벽 기믹 앞까지 와서 싸운 Minion</td><td>0 / 18</td><td class=after>14~18 / 18</td></tr><tr><td>자리 찾기 비용 (에디터)</td><td>—</td><td class=after>평균 0.43ms · 최악 0.72ms</td></tr></table>
+    
+  </div>
+
+  <div class="pager">
+    <a href="frame-spike.html"><span>← BoneBreaker의 다른 문제</span><b>적 40마리를 한 번에 잡는 순간 프레임이 튄다</b></a>
+    <a href="crowd-ai.html"><span>BoneBreaker의 다른 문제 →</span><b>Minion들이 한 점에 뭉쳐 서로 길을 막는다</b></a>
+  </div>
+</main>
+<footer><div class="wrap"><span>© 2026 김호준</span><span>Unity · C#</span></div></footer>
+<script>
+// 컴퓨터에서 파일로 바로 열면(file://) 유튜브가 '오류 153'을 내므로 썸네일 링크로 대신 보여준다. github.io에서는 그대로 재생된다.
+function ytFallback(root){ if(location.protocol!=='file:')return;
+  (root||document).querySelectorAll('iframe[src*="youtube"]').forEach(f=>{const id=f.src.split('/embed/')[1].split('?')[0];
+    const a=document.createElement('a');a.href='https://www.youtube.com/watch?v='+id;a.target='_blank';a.className='ytfb';
+    a.innerHTML='<img src="https://img.youtube.com/vi/'+id+'/hqdefault.jpg" alt=""><span>▶ 유튜브에서 보기</span>';f.replaceWith(a);});}
+ytFallback();
+</script>
+</body>
+</html>
