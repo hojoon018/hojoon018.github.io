@@ -20,29 +20,14 @@
 
 <main class="wrap" style="--c:var(--sr)">
   <div class="crumb"><a href="../index.html#games">게임 목록</a> / <a href="../projects/shotgun-and-run.html">Shotgun and Run</a> / 문제 해결</div>
-  <div class="dtitle">
-    <div class="kind">Shotgun and Run · 문제 해결</div>
-    <h1>ESC 한 번에 창이 전부 닫히고 일시정지까지 열린다</h1>
-    <p class="sum"><b style="color:var(--c);font-size:24px;font-weight:800">LIFO 스택</b>&nbsp; ESC 처리를 한 곳으로</p>
-  </div>
-  <div class="big"><img src="../img/shotgun/playtest.gif" alt="창고·강화 창이 겹치는 쉘터 화면"></div>
-  <p class="cap">창고·강화 창이 겹치는 쉘터 화면</p>
-
-  <div class="part" style="margin-top:40px;padding-top:40px">
-    <dl class="flow">
-      <div><dt>상황</dt><dd>인벤토리·창고·설정창이 각자 ESC를 처리해, 여러 창이 열려 있으면 한꺼번에 닫히거나 창고를 닫는 바로 그 프레임에 일시정지 메뉴가 같이 열렸습니다.</dd></div>
-      <div><dt>목표</dt><dd>ESC 한 번에 가장 최근 창 하나만 닫히고, 닫은 프레임과 컷씬 중에는 일시정지 메뉴가 열리지 않을 것.</dd></div>
-      <div><dt>한 일</dt><dd><code>IPopupUI</code> + <code>PopupManager</code> LIFO 스택으로 ESC 처리를 모으고, 닫은 프레임 번호로 중복 입력을 막았습니다.</dd></div>
-      <div><dt>결과</dt><dd>모든 팝업이 같은 규칙으로 역순 닫힘, 새 팝업은 인터페이스만 구현하면 됨.</dd></div>
-    </dl>
-  </div>
-
-  <div class="part prose" style="margin-top:0">
-    <h2>어떻게 풀었나</h2>
-    <p><b>구조</b> — 각 팝업은 <code>IPopupUI</code>(<code>IsOpen</code>, <code>Close()</code>)만 구현하고 열릴 때 <code>PopupManager</code>에 등록합니다. ESC는 <code>TryCloseTopPopup()</code>이 먼저 처리하고, 닫을 팝업이 없을 때만 일시정지 메뉴로 넘어갑니다.</p>
+  <div class="pcase" style="margin-top:18px"><article class="case">
+  <div class="case-k">Shotgun and Run · 문제 해결</div>
+  <h2 class="ct">ESC 한 번에 창이 전부 닫히고 일시정지까지 열린다</h2>
+  <div class="ba"><span class="t b">전</span><span class="bt">팝업마다 ESC를 따로 받아 한꺼번에 닫히고 일시정지까지 열림</span><span class="ar">→</span><span class="t a">후</span><span class="at">ESC는 한 곳에서 받고, 가장 최근 창 하나만 닫음</span></div>
+  <div class="tabbar ctabs" role="tablist"><button role="tab" data-group="c-esc-popup-stack" data-tab="sum" class="on" aria-selected="true">요약</button><button role="tab" data-group="c-esc-popup-stack" data-tab="how" class="" aria-selected="false">해결 과정</button><button role="tab" data-group="c-esc-popup-stack" data-tab="think" class="" aria-selected="false">고민한 점</button><button role="tab" data-group="c-esc-popup-stack" data-tab="code" class="" aria-selected="false">코드</button><span class="res">LIFO 스택<small>ESC 처리를 한 곳으로</small></span></div>
+  <div data-group="c-esc-popup-stack" data-panel="sum" class="on" role="tabpanel"><div class="sumgrid"><div><svg viewBox="0 0 560 230" class="chart" role="img" aria-label="팝업 스택 그림"><rect x="40" y="30" width="220" height="64" rx="8" fill="#1d2923" stroke="#6fae3c" stroke-width="2"/><text x="56" y="56" class="lb">설정창</text><text x="56" y="76" class="ax">가장 최근에 연 창</text><text x="350" y="60" class="val">ESC 1번째</text><text x="440" y="60" class="ax">→ 설정창 닫힘</text><rect x="62" y="78" width="220" height="64" rx="8" fill="#1d2923" stroke="#2a3730" stroke-width="1"/><text x="78" y="104" class="lb">창고</text><text x="78" y="124" class="ax">먼저 연 창</text><text x="350" y="108" class="val">ESC 2번째</text><text x="440" y="108" class="ax">→ 창고 닫힘</text><rect x="84" y="126" width="220" height="64" rx="8" fill="#1d2923" stroke="#2a3730" stroke-width="1"/><text x="100" y="152" class="lb">인벤토리</text><text x="100" y="172" class="ax">먼저 연 창</text><text x="350" y="156" class="val">ESC 3번째</text><text x="440" y="156" class="ax">→ 인벤토리 닫힘</text><text x="40" y="222" class="ax">닫은 그 프레임에는 일시정지 메뉴가 열리지 않습니다. 컷씬 중에도 막습니다.</text></svg></div><dl class="star2"><div><dt>상황</dt><dd>인벤토리·창고·설정창이 각자 ESC를 처리해, 여러 창이 열려 있으면 한꺼번에 닫히거나 창고를 닫는 바로 그 프레임에 일시정지 메뉴가 같이 열렸습니다.</dd></div><div><dt>목표</dt><dd>ESC 한 번에 가장 최근 창 하나만 닫히고, 닫은 프레임과 컷씬 중에는 일시정지 메뉴가 열리지 않을 것.</dd></div><div><dt>한 일</dt><dd><code>IPopupUI</code> + <code>PopupManager</code> LIFO 스택으로 ESC 처리를 모으고, 닫은 프레임 번호로 중복 입력을 막았습니다.</dd></div><div><dt>결과</dt><dd>모든 팝업이 같은 규칙으로 역순 닫힘, 새 팝업은 인터페이스만 구현하면 됨.</dd></div></dl></div></div><div data-group="c-esc-popup-stack" data-panel="how" class="" role="tabpanel"><div class="howgrid"><div class="prose"><p><b>구조</b> — 각 팝업은 <code>IPopupUI</code>(<code>IsOpen</code>, <code>Close()</code>)만 구현하고 열릴 때 <code>PopupManager</code>에 등록합니다. ESC는 <code>TryCloseTopPopup()</code>이 먼저 처리하고, 닫을 팝업이 없을 때만 일시정지 메뉴로 넘어갑니다.</p>
 <p><b>동일 프레임 가드</b> — 닫은 프레임 번호를 기록해, 일시정지 메뉴는 <code>WasAnyPopupClosedThisFrame</code>이 참이면 열리지 않습니다.</p>
-<p><b>파괴된 참조 정리</b> — 씬 전환으로 팝업이 사라져도 스택에 남지 않도록 닫기 전에 정리합니다.</p>
-    <pre><code>public static bool WasAnyPopupClosedThisFrame =&gt; _lastClosedFrame == Time.frameCount;
+<p><b>파괴된 참조 정리</b> — 씬 전환으로 팝업이 사라져도 스택에 남지 않도록 닫기 전에 정리합니다.</p></div><div><figure><img src="../img/shotgun/playtest.gif" alt="창고·강화 창이 겹치는 쉘터 화면" loading="lazy"><figcaption>창고·강화 창이 겹치는 쉘터 화면</figcaption></figure></div></div></div><div data-group="c-esc-popup-stack" data-panel="think" class="" role="tabpanel"><div class="thinks"><div><h4><i>01</i>왜 한 곳으로 모았나</h4><p>팝업마다 ESC를 받으면 어느 창이 닫힐지 보장할 수 없습니다. 각 팝업은 열림·닫힘만 알리고(IPopupUI), 무엇을 닫을지는 PopupManager 하나가 정하게 했습니다.</p></div><div><h4><i>02</i>같은 프레임 문제</h4><p>창고를 ESC로 닫는 바로 그 프레임에 일시정지 메뉴도 ESC를 받아 열렸습니다. 닫은 프레임 번호를 기록해, 그 프레임에는 일시정지가 열리지 않게 막았습니다.</p></div><div><h4><i>03</i>씬이 바뀔 때</h4><p>씬 전환으로 팝업 오브젝트가 사라져도 스택에 남지 않도록, 닫기 전에 파괴된 참조부터 정리합니다.</p></div></div></div><div data-group="c-esc-popup-stack" data-panel="code" class="" role="tabpanel"><div class="codewrap"><pre><code>public static bool WasAnyPopupClosedThisFrame =&gt; _lastClosedFrame == Time.frameCount;
 
 public static bool TryCloseTopPopup()
 {
@@ -59,11 +44,8 @@ public static bool TryCloseTopPopup()
         }
     }
     return false;
-}</code></pre>
-    
-    
-  </div>
-
+}</code></pre><p>팝업 LIFO 스택으로 ESC 처리를 한 곳에 모으기</p></div></div>
+</article></div>
   <div class="pager">
     <a href="smart-tooltip.html"><span>← Shotgun and Run의 다른 문제</span><b>툴팁이 화면 밖으로 잘리고 호버마다 GC가 생긴다</b></a>
     <a href="quickslot-lock.html"><span>Shotgun and Run의 다른 문제 →</span><b>마지막 소모품을 쓰면 총이 나가지 않는다</b></a>
@@ -71,12 +53,49 @@ public static bool TryCloseTopPopup()
 </main>
 <footer><div class="wrap"><span>© 2026 김호준</span><span>Unity · C#</span></div></footer>
 <script>
-// 컴퓨터에서 파일로 바로 열면(file://) 유튜브가 '오류 153'을 내므로 썸네일 링크로 대신 보여준다. github.io에서는 그대로 재생된다.
 function ytFallback(root){ if(location.protocol!=='file:')return;
   (root||document).querySelectorAll('iframe[src*="youtube"]').forEach(f=>{const id=f.src.split('/embed/')[1].split('?')[0];
     const a=document.createElement('a');a.href='https://www.youtube.com/watch?v='+id;a.target='_blank';a.className='ytfb';
     a.innerHTML='<img src="https://img.youtube.com/vi/'+id+'/hqdefault.jpg" alt=""><span>▶ 유튜브에서 보기</span>';f.replaceWith(a);});}
 ytFallback();
+function wakeLazy(p){ p.querySelectorAll('.ytlazy:empty').forEach(d=>{
+  d.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+d.dataset.yt+'?rel=0" title="트레일러" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>'; ytFallback(d);});}
+function showTab(group,name){
+  document.querySelectorAll('[data-group="'+group+'"][data-tab]').forEach(b=>{const on=b.dataset.tab===name;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+  document.querySelectorAll('[data-group="'+group+'"][data-panel]').forEach(p=>{const on=p.dataset.panel===name;
+    if(!on&&p.classList.contains('on')) p.querySelectorAll('video').forEach(v=>v.pause());
+    p.classList.toggle('on',on); if(on) wakeLazy(p);});
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tab][data-group]'); if(b) showTab(b.dataset.group,b.dataset.tab);});
+
+/* 문제 해결 팝업 */
+const modal=document.getElementById('modal');
+let curCase=null;
+function openCase(slug,push){
+  const tpl=document.getElementById('tpl-'+slug); if(!tpl||!modal) return false;
+  const body=modal.querySelector('.mbody'); body.innerHTML=''; body.appendChild(tpl.content.cloneNode(true)); body.scrollTop=0;
+  curCase=slug; modal.classList.add('open'); document.body.classList.add('noscroll');
+  modal.querySelector('#mpage').href=tpl.dataset.page;
+  const sib=JSON.parse(tpl.dataset.sib); const i=sib.indexOf(slug);
+  modal.querySelector('#mcount').textContent=tpl.dataset.game+' · '+(i+1)+' / '+sib.length;
+  if(push!==false) history.replaceState(null,'','#case='+slug);
+  modal.querySelector('.mclose').focus();
+  return true;
+}
+function closeCase(){ if(!modal) return; modal.classList.remove('open'); document.body.classList.remove('noscroll'); modal.querySelector('.mbody').innerHTML=''; curCase=null;
+  if(location.hash.startsWith('#case=')) history.replaceState(null,'',location.pathname+location.search); }
+function navCase(d){ const tpl=document.getElementById('tpl-'+curCase); const sib=JSON.parse(tpl.dataset.sib); const i=sib.indexOf(curCase); openCase(sib[(i+d+sib.length)%sib.length]); }
+document.addEventListener('click',e=>{
+  const o=e.target.closest('[data-case]'); if(o){ if(openCase(o.dataset.case)) e.preventDefault(); return; }
+  if(!modal) return;
+  if(e.target===modal||e.target.closest('.mclose')) closeCase();
+  const n=e.target.closest('[data-nav]'); if(n) navCase(+n.dataset.nav);
+});
+document.addEventListener('keydown',e=>{ if(!modal||!modal.classList.contains('open')) return;
+  if(e.key==='Escape') closeCase(); if(e.key==='ArrowRight') navCase(1); if(e.key==='ArrowLeft') navCase(-1); });
+(function(){ const h=location.hash;
+  if(h.startsWith('#case=')) openCase(h.slice(6),false);
+  else if(h.length>1){ const b=document.querySelector('[data-tab="'+h.slice(1)+'"][data-group]'); if(b){ showTab(b.dataset.group,b.dataset.tab); } } })();
 </script>
 </body>
 </html>

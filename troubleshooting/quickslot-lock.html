@@ -20,27 +20,12 @@
 
 <main class="wrap" style="--c:var(--sr)">
   <div class="crumb"><a href="../index.html#games">게임 목록</a> / <a href="../projects/shotgun-and-run.html">Shotgun and Run</a> / 문제 해결</div>
-  <div class="dtitle">
-    <div class="kind">Shotgun and Run · 문제 해결</div>
-    <h1>마지막 소모품을 쓰면 총이 나가지 않는다</h1>
-    <p class="sum"><b style="color:var(--c);font-size:24px;font-weight:800">사격 잠김 해결</b>&nbsp; 치명적 진행 불가 버그</p>
-  </div>
-  <div class="big"><img src="../img/shotgun/17_vignette-2.gif" alt="소모품 퀵슬롯(하단)과 전투 HUD"></div>
-  <p class="cap">소모품 퀵슬롯(하단)과 전투 HUD</p>
-
-  <div class="part" style="margin-top:40px;padding-top:40px">
-    <dl class="flow">
-      <div><dt>상황</dt><dd>퀵슬롯에서 소모품을 고르면 사격 대신 소모품 모드가 되는데, 마지막 하나를 쓴 뒤에도 선택이 풀리지 않아 플레이어가 총을 쏠 수 없었습니다. 씬 전환 때 플레이어가 UI보다 늦게 생성되면 참조가 비기도 했습니다.</dd></div>
-      <div><dt>목표</dt><dd>0개가 되면 선택을 해제해 기본 무기로 돌아가고, 씬 로드 순서와 상관없이 UI가 플레이어 인벤토리를 찾을 것.</dd></div>
-      <div><dt>한 일</dt><dd>참조를 필요한 시점에 채우는 <code>ResolveDependencies</code>로 바꾸고, 수량 변경 이벤트를 구독해 0개면 선택을 해제했습니다.</dd></div>
-      <div><dt>결과</dt><dd>소진 직후 바로 사격 가능, 쉘터 ↔ 던전 간 퀵슬롯 유지, 생환 시 저장 / 사망 시 초기화.</dd></div>
-    </dl>
-  </div>
-
-  <div class="part prose" style="margin-top:0">
-    <h2>어떻게 풀었나</h2>
-    <p>참조를 Awake에서 한 번에 잡지 않고, 필요한 시점에 플레이어에서 찾아 채우도록 바꿨습니다. 이후 인벤토리의 수량 변경 이벤트를 구독해, 선택된 슬롯이 0개가 되면 <code>ConsumableSelectionController</code>의 선택을 해제합니다. 쉘터에서도 클릭과 단축키(1·2·3)로 토글되도록 같은 컨트롤러에 연결했습니다.</p>
-    <pre><code>public bool ResolveDependencies()
+  <div class="pcase" style="margin-top:18px"><article class="case">
+  <div class="case-k">Shotgun and Run · 문제 해결</div>
+  <h2 class="ct">마지막 소모품을 쓰면 총이 나가지 않는다</h2>
+  <div class="ba"><span class="t b">전</span><span class="bt">마지막 소모품을 써도 선택이 남아 사격이 잠김</span><span class="ar">→</span><span class="t a">후</span><span class="at">수량이 0이 되는 순간 선택을 풀고 기본 무기로 돌아감</span></div>
+  <div class="tabbar ctabs" role="tablist"><button role="tab" data-group="c-quickslot-lock" data-tab="sum" class="on" aria-selected="true">요약</button><button role="tab" data-group="c-quickslot-lock" data-tab="how" class="" aria-selected="false">해결 과정</button><button role="tab" data-group="c-quickslot-lock" data-tab="think" class="" aria-selected="false">고민한 점</button><button role="tab" data-group="c-quickslot-lock" data-tab="code" class="" aria-selected="false">코드</button><span class="res">사격 잠김 해결<small>치명적 진행 불가 버그</small></span></div>
+  <div data-group="c-quickslot-lock" data-panel="sum" class="on" role="tabpanel"><div class="sumgrid"><div><div class="flowcol"><div class="fb"><span>1</span>소모품 사용</div><div class="fa">↓</div><div class="fb"><span>2</span>인벤토리가 수량 변경 이벤트를 보냄</div><div class="fa">↓</div><div class="fb"><span>3</span>퀵슬롯 UI가 구독 중 → 0개인지 확인</div><div class="fa">↓</div><div class="fb"><span>4</span>0개면 선택 해제</div><div class="fa">↓</div><div class="fb on"><span>5</span>기본 무기로 돌아가 바로 사격 가능</div></div><div class="flowold"><b>고치기 전</b> 0개가 돼도 선택이 남아 사격 대신 소모품 모드에 갇힘</div></div><dl class="star2"><div><dt>상황</dt><dd>퀵슬롯에서 소모품을 고르면 사격 대신 소모품 모드가 되는데, 마지막 하나를 쓴 뒤에도 선택이 풀리지 않아 플레이어가 총을 쏠 수 없었습니다. 씬 전환 때 플레이어가 UI보다 늦게 생성되면 참조가 비기도 했습니다.</dd></div><div><dt>목표</dt><dd>0개가 되면 선택을 해제해 기본 무기로 돌아가고, 씬 로드 순서와 상관없이 UI가 플레이어 인벤토리를 찾을 것.</dd></div><div><dt>한 일</dt><dd>참조를 필요한 시점에 채우는 <code>ResolveDependencies</code>로 바꾸고, 수량 변경 이벤트를 구독해 0개면 선택을 해제했습니다.</dd></div><div><dt>결과</dt><dd>소진 직후 바로 사격 가능, 쉘터 ↔ 던전 간 퀵슬롯 유지, 생환 시 저장 / 사망 시 초기화.</dd></div></dl></div></div><div data-group="c-quickslot-lock" data-panel="how" class="" role="tabpanel"><div class="howgrid"><div class="prose"><p>참조를 Awake에서 한 번에 잡지 않고, 필요한 시점에 플레이어에서 찾아 채우도록 바꿨습니다. 이후 인벤토리의 수량 변경 이벤트를 구독해, 선택된 슬롯이 0개가 되면 <code>ConsumableSelectionController</code>의 선택을 해제합니다. 쉘터에서도 클릭과 단축키(1·2·3)로 토글되도록 같은 컨트롤러에 연결했습니다.</p></div><div><figure><img src="../img/shotgun/17_vignette-2.gif" alt="소모품 퀵슬롯(하단)과 전투 HUD" loading="lazy"><figcaption>소모품 퀵슬롯(하단)과 전투 HUD</figcaption></figure></div></div></div><div data-group="c-quickslot-lock" data-panel="think" class="" role="tabpanel"><div class="thinks"><div><h4><i>01</i>처음 방식이 깨진 이유</h4><p>처음엔 Awake에서 참조를 한 번에 잡았는데, 씬이 바뀔 때 플레이어가 UI보다 늦게 생성되면 참조가 비었습니다. 필요한 시점에 찾아 채우는 방식(ResolveDependencies)으로 바꿨습니다.</p></div><div><h4><i>02</i>왜 이벤트로 풀었나</h4><p>UI가 매번 수량을 확인하는 대신 인벤토리의 수량 변경 이벤트를 구독해, 0개가 되는 순간에만 선택을 해제합니다.</p></div><div><h4><i>03</i>다시 한다면</h4><p>씬 간 수명주기는 구현 초기에 상태 다이어그램으로 정리해 이런 버그를 미리 막겠습니다.</p></div></div></div><div data-group="c-quickslot-lock" data-panel="code" class="" role="tabpanel"><div class="codewrap"><pre><code>public bool ResolveDependencies()
 {
     if (_inventory != null &amp;&amp; _selectionController != null)
         return true;
@@ -53,11 +38,8 @@
         return _inventory != null &amp;&amp; _selectionController != null;
     }
     return false;
-}</code></pre>
-    
-    
-  </div>
-
+}</code></pre><p>수량 이벤트를 구독해 0개가 되면 선택 해제</p></div></div>
+</article></div>
   <div class="pager">
     <a href="esc-popup-stack.html"><span>← Shotgun and Run의 다른 문제</span><b>ESC 한 번에 창이 전부 닫히고 일시정지까지 열린다</b></a>
     <a href="smart-tooltip.html"><span>Shotgun and Run의 다른 문제 →</span><b>툴팁이 화면 밖으로 잘리고 호버마다 GC가 생긴다</b></a>
@@ -65,12 +47,49 @@
 </main>
 <footer><div class="wrap"><span>© 2026 김호준</span><span>Unity · C#</span></div></footer>
 <script>
-// 컴퓨터에서 파일로 바로 열면(file://) 유튜브가 '오류 153'을 내므로 썸네일 링크로 대신 보여준다. github.io에서는 그대로 재생된다.
 function ytFallback(root){ if(location.protocol!=='file:')return;
   (root||document).querySelectorAll('iframe[src*="youtube"]').forEach(f=>{const id=f.src.split('/embed/')[1].split('?')[0];
     const a=document.createElement('a');a.href='https://www.youtube.com/watch?v='+id;a.target='_blank';a.className='ytfb';
     a.innerHTML='<img src="https://img.youtube.com/vi/'+id+'/hqdefault.jpg" alt=""><span>▶ 유튜브에서 보기</span>';f.replaceWith(a);});}
 ytFallback();
+function wakeLazy(p){ p.querySelectorAll('.ytlazy:empty').forEach(d=>{
+  d.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+d.dataset.yt+'?rel=0" title="트레일러" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>'; ytFallback(d);});}
+function showTab(group,name){
+  document.querySelectorAll('[data-group="'+group+'"][data-tab]').forEach(b=>{const on=b.dataset.tab===name;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+  document.querySelectorAll('[data-group="'+group+'"][data-panel]').forEach(p=>{const on=p.dataset.panel===name;
+    if(!on&&p.classList.contains('on')) p.querySelectorAll('video').forEach(v=>v.pause());
+    p.classList.toggle('on',on); if(on) wakeLazy(p);});
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tab][data-group]'); if(b) showTab(b.dataset.group,b.dataset.tab);});
+
+/* 문제 해결 팝업 */
+const modal=document.getElementById('modal');
+let curCase=null;
+function openCase(slug,push){
+  const tpl=document.getElementById('tpl-'+slug); if(!tpl||!modal) return false;
+  const body=modal.querySelector('.mbody'); body.innerHTML=''; body.appendChild(tpl.content.cloneNode(true)); body.scrollTop=0;
+  curCase=slug; modal.classList.add('open'); document.body.classList.add('noscroll');
+  modal.querySelector('#mpage').href=tpl.dataset.page;
+  const sib=JSON.parse(tpl.dataset.sib); const i=sib.indexOf(slug);
+  modal.querySelector('#mcount').textContent=tpl.dataset.game+' · '+(i+1)+' / '+sib.length;
+  if(push!==false) history.replaceState(null,'','#case='+slug);
+  modal.querySelector('.mclose').focus();
+  return true;
+}
+function closeCase(){ if(!modal) return; modal.classList.remove('open'); document.body.classList.remove('noscroll'); modal.querySelector('.mbody').innerHTML=''; curCase=null;
+  if(location.hash.startsWith('#case=')) history.replaceState(null,'',location.pathname+location.search); }
+function navCase(d){ const tpl=document.getElementById('tpl-'+curCase); const sib=JSON.parse(tpl.dataset.sib); const i=sib.indexOf(curCase); openCase(sib[(i+d+sib.length)%sib.length]); }
+document.addEventListener('click',e=>{
+  const o=e.target.closest('[data-case]'); if(o){ if(openCase(o.dataset.case)) e.preventDefault(); return; }
+  if(!modal) return;
+  if(e.target===modal||e.target.closest('.mclose')) closeCase();
+  const n=e.target.closest('[data-nav]'); if(n) navCase(+n.dataset.nav);
+});
+document.addEventListener('keydown',e=>{ if(!modal||!modal.classList.contains('open')) return;
+  if(e.key==='Escape') closeCase(); if(e.key==='ArrowRight') navCase(1); if(e.key==='ArrowLeft') navCase(-1); });
+(function(){ const h=location.hash;
+  if(h.startsWith('#case=')) openCase(h.slice(6),false);
+  else if(h.length>1){ const b=document.querySelector('[data-tab="'+h.slice(1)+'"][data-group]'); if(b){ showTab(b.dataset.group,b.dataset.tab); } } })();
 </script>
 </body>
 </html>

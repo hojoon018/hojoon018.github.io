@@ -20,57 +20,148 @@
 
 <main class="wrap" style="--c:var(--sr)">
   <div class="crumb"><a href="../index.html#games">게임 목록</a> / Shotgun and Run</div>
-  <div class="dtitle">
+  <div class="dtitle" style="padding-bottom:16px">
     <div class="kind">UI 프로그래머</div>
     <h1>Shotgun and Run</h1>
     <p class="sum">4주 팀 프로젝트에서 인게임 HUD부터 인벤토리·창고·제작·다이얼로그·팝업까지 UI 전 영역을 단독 담당했고, 이벤트 기반 구조와 버퍼 재사용으로 UI 결합도와 런타임 GC 할당을 줄였습니다.</p>
     <div class="links"><a class="btn" href="https://drive.google.com/drive/folders/198jQbHSG8Qv_1zSOV1CjjVYsCzqKupom?usp=drive_link" target="_blank" rel="noopener">▶ 플레이</a><a class="btn" href="https://www.youtube.com/watch?v=wpbb_FIQQbo" target="_blank" rel="noopener">🎞 트레일러</a><a class="btn" href="https://github.com/hojoon018/shotgun-and-run" target="_blank" rel="noopener">GitHub</a></div>
   </div>
-  <div class="big"><iframe src="https://www.youtube-nocookie.com/embed/wpbb_FIQQbo?rel=0" title="Shotgun and Run 트레일러" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
-  <dl class="info"><div><dt>장르 / 플랫폼</dt><dd>2D 탑다운 익스트랙션 슈터 · PC / WebGL</dd></div><div><dt>기간 / 팀</dt><dd>2026.09.17 – 10.14 · 기획 1, 클라 3</dd></div><div><dt>엔진</dt><dd>Unity 6000.3 · C#</dd></div><div><dt>기여 규모</dt><dd>Git 커밋 180건</dd></div></dl>
-  <div class="gallery"><figure><img src="../img/shotgun/01_shotgun-engage.gif" alt="전투 HUD — 체력·탄창·대시" loading="lazy"><figcaption>전투 HUD — 체력·탄창·대시</figcaption></figure><figure><img src="../img/shotgun/12_loot-chest.gif" alt="루트 상자 · 인벤토리 드래그 앤 드롭" loading="lazy"><figcaption>루트 상자 · 인벤토리 드래그 앤 드롭</figcaption></figure><figure><img src="../img/shotgun/playtest.gif" alt="쉘터 무기 강화" loading="lazy"><figcaption>쉘터 무기 강화</figcaption></figure><figure><img src="../img/shotgun/17_vignette-2.gif" alt="빈사 상태 비네트 피드백" loading="lazy"><figcaption>빈사 상태 비네트 피드백</figcaption></figure></div>
-
-  <div class="part">
-    <h2>해결한 문제</h2>
-    <div class="game" style="margin:0"><div class="issues" style="border:0;padding:12px">
-      <a class="issue" href="../troubleshooting/esc-popup-stack.html">
-        <div class="q">ESC 한 번에 창이 전부 닫히고 일시정지까지 열린다<small>팝업 LIFO 스택으로 ESC 처리를 한 곳에 모으기</small></div>
-        <div class="r">LIFO 스택<small>ESC 처리를 한 곳으로</small></div><span class="ar">→</span>
-      </a>
-      <a class="issue" href="../troubleshooting/quickslot-lock.html">
-        <div class="q">마지막 소모품을 쓰면 총이 나가지 않는다<small>수량 이벤트를 구독해 0개가 되면 선택 해제</small></div>
-        <div class="r">사격 잠김 해결<small>치명적 진행 불가 버그</small></div><span class="ar">→</span>
-      </a>
-      <a class="issue" href="../troubleshooting/smart-tooltip.html">
-        <div class="q">툴팁이 화면 밖으로 잘리고 호버마다 GC가 생긴다<small>피벗 자동 반전과 리스트·문자열 버퍼 재사용</small></div>
-        <div class="r">Zero-GC 호버<small>리스트·문자열 반복 할당 제거</small></div><span class="ar">→</span>
-      </a></div></div>
-  </div>
-
-  <div class="part">
-    <h2>구현한 것</h2>
-    <div class="sys"><div><h3>다이얼로그 시스템</h3><p>대화 진행은 MonoBehaviour에 의존하지 않는 순수 C# <code>DialogueSession</code>, 표시·타이핑·입력·일시정지는 <code>IDialogueView</code>·<code>ITextAnimator</code>·<code>IDialogueInputProvider</code>·<code>ITimePauseHandler</code>로 분리해, 연출이나 일시정지 방식을 바꿀 때 해당 구현체만 교체합니다.</p></div><div><h3>전투 HUD</h3><p>체력/아머 하트, 대시 충전(<code>PlayerDash</code> 수정 없이 <code>DashStarted</code>·<code>DashCharged</code> 이벤트 구독), 탄창, 60초 미만 붉은 펄스 탈출 타이머, 빈사 비네트, 루팅 프로그레스바.</p></div><div><h3>쉘터 강화 · 제작</h3><p>무기 파츠 강화와 소모품 제작 UI, 재료가 줄면 열린 창고가 즉시 갱신. 하드코딩된 파츠 정보를 <code>WeaponUpgradeCatalogSO</code>로 이전.</p></div><div><h3>미니맵 · 결과창 · 사운드</h3><p>Tab 전체 지도와 미니맵 마커, 전리품 수에 맞춘 결과창 가변 스크롤, AudioMixer 볼륨 설정.</p></div><div><h3>성능 · 구조 개선</h3><p>입력: 매 프레임 폴링 → <code>InputAction</code> 이벤트 · 메모리: 호버마다 생성 → 캐싱 버퍼 재사용 · 해상도: 16:9 외 깨짐 → <code>CanvasScaler</code> + 동적 레이아웃 · 결합도: UI가 로직 직접 참조 → 이벤트/인터페이스/SO</p></div><div><h3>협업</h3><p>게임 로직 스크립트를 고치지 않고 이벤트 구독만으로 HUD를 붙여 다른 클라이언트 팀원과 충돌을 줄였습니다.</p></div></div>
-  </div>
-
-  <div class="part prose">
-    <h2>돌아보며</h2>
-    <p><b>잘한 점</b></p><ul><li>게임 로직을 고치지 않고 이벤트 구독만으로 HUD를 붙여 팀원 작업과 충돌을 줄였다.</li><li>ESC·툴팁처럼 여러 UI가 공유하는 동작을 한 곳으로 모았다.</li></ul>
-    <p><b>다시 한다면</b></p><ul><li>GC·프레임 개선은 처음부터 Profiler로 Before/After를 기록하겠다.</li><li>씬 간 수명주기는 구현 초기에 상태 다이어그램으로 정리하겠다.</li></ul>
-  </div>
-
+  <div class="tabbar ptabs" role="tablist"><button role="tab" data-group="p" data-tab="overview" class="on" aria-selected="true">개요</button><button role="tab" data-group="p" data-tab="scenes" class="" aria-selected="false">장면</button><button role="tab" data-group="p" data-tab="cases" class="" aria-selected="false">해결한 문제 3</button><button role="tab" data-group="p" data-tab="built" class="" aria-selected="false">구현한 것</button><button role="tab" data-group="p" data-tab="retro" class="" aria-selected="false">돌아보며</button></div>
+  <div data-group="p" data-panel="overview" class="on" role="tabpanel"><div class="ovgrid"><div><div class="big"><iframe src="https://www.youtube-nocookie.com/embed/wpbb_FIQQbo?rel=0" title="Shotgun and Run 트레일러" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div></div><div><dl class="info"><div><dt>장르 / 플랫폼</dt><dd>2D 탑다운 익스트랙션 슈터 · PC / WebGL</dd></div><div><dt>기간 / 팀</dt><dd>2026.09.17 – 10.14 · 기획 1, 클라 3</dd></div><div><dt>엔진</dt><dd>Unity 6000.3 · C#</dd></div><div><dt>기여 규모</dt><dd>Git 커밋 180건</dd></div></dl><div class="team"><div class="tl">팀 구성 · 내 파트<span>기획 1 · 클라이언트 3</span></div><div class="tcells"><div class="tcell">기획</div><div class="tcell">클라이언트 · 게임플레이</div><div class="tcell">클라이언트 · 게임플레이</div><div class="tcell me">클라이언트 · UI 전 영역<i>나</i></div></div><div class="tn">HUD부터 인벤토리·창고·제작·다이얼로그까지 UI는 혼자 맡았습니다.</div></div></div></div></div><div data-group="p" data-panel="scenes" class="" role="tabpanel"><div class="g4"><figure><img src="../img/shotgun/01_shotgun-engage.gif" alt="전투 HUD — 체력·탄창·대시" loading="lazy"><figcaption>전투 HUD — 체력·탄창·대시</figcaption></figure><figure><img src="../img/shotgun/12_loot-chest.gif" alt="루트 상자 · 인벤토리 드래그 앤 드롭" loading="lazy"><figcaption>루트 상자 · 인벤토리 드래그 앤 드롭</figcaption></figure><figure><img src="../img/shotgun/playtest.gif" alt="쉘터 무기 강화" loading="lazy"><figcaption>쉘터 무기 강화</figcaption></figure><figure><img src="../img/shotgun/17_vignette-2.gif" alt="빈사 상태 비네트 피드백" loading="lazy"><figcaption>빈사 상태 비네트 피드백</figcaption></figure></div></div><div data-group="p" data-panel="cases" class="" role="tabpanel"><div class="gpanel" style="padding:10px 18px"><div class="issues" style="border:0;margin:0;padding:6px 0">
+          <button class="issue" data-case="esc-popup-stack">
+            <div class="q">ESC 한 번에 창이 전부 닫히고 일시정지까지 열린다<small>팝업 LIFO 스택으로 ESC 처리를 한 곳에 모으기</small></div>
+            <div class="r">LIFO 스택<small>ESC 처리를 한 곳으로</small></div>
+            <span class="ar">→</span>
+          </button>
+          <button class="issue" data-case="quickslot-lock">
+            <div class="q">마지막 소모품을 쓰면 총이 나가지 않는다<small>수량 이벤트를 구독해 0개가 되면 선택 해제</small></div>
+            <div class="r">사격 잠김 해결<small>치명적 진행 불가 버그</small></div>
+            <span class="ar">→</span>
+          </button>
+          <button class="issue" data-case="smart-tooltip">
+            <div class="q">툴팁이 화면 밖으로 잘리고 호버마다 GC가 생긴다<small>피벗 자동 반전과 리스트·문자열 버퍼 재사용</small></div>
+            <div class="r">Zero-GC 호버<small>리스트·문자열 반복 할당 제거</small></div>
+            <span class="ar">→</span>
+          </button></div></div></div><div data-group="p" data-panel="built" class="" role="tabpanel"><div class="sys"><div><h3>다이얼로그 시스템</h3><p>대화 진행은 MonoBehaviour에 의존하지 않는 순수 C# <code>DialogueSession</code>, 표시·타이핑·입력·일시정지는 <code>IDialogueView</code>·<code>ITextAnimator</code>·<code>IDialogueInputProvider</code>·<code>ITimePauseHandler</code>로 분리해, 연출이나 일시정지 방식을 바꿀 때 해당 구현체만 교체합니다.</p></div><div><h3>전투 HUD</h3><p>체력/아머 하트, 대시 충전(<code>PlayerDash</code> 수정 없이 <code>DashStarted</code>·<code>DashCharged</code> 이벤트 구독), 탄창, 60초 미만 붉은 펄스 탈출 타이머, 빈사 비네트, 루팅 프로그레스바.</p></div><div><h3>쉘터 강화 · 제작</h3><p>무기 파츠 강화와 소모품 제작 UI, 재료가 줄면 열린 창고가 즉시 갱신. 하드코딩된 파츠 정보를 <code>WeaponUpgradeCatalogSO</code>로 이전.</p></div><div><h3>미니맵 · 결과창 · 사운드</h3><p>Tab 전체 지도와 미니맵 마커, 전리품 수에 맞춘 결과창 가변 스크롤, AudioMixer 볼륨 설정.</p></div><div><h3>성능 · 구조 개선</h3><p>입력: 매 프레임 폴링 → <code>InputAction</code> 이벤트 · 메모리: 호버마다 생성 → 캐싱 버퍼 재사용 · 해상도: 16:9 외 깨짐 → <code>CanvasScaler</code> + 동적 레이아웃 · 결합도: UI가 로직 직접 참조 → 이벤트/인터페이스/SO</p></div><div><h3>협업</h3><p>게임 로직 스크립트를 고치지 않고 이벤트 구독만으로 HUD를 붙여 다른 클라이언트 팀원과 충돌을 줄였습니다.</p></div></div></div><div data-group="p" data-panel="retro" class="" role="tabpanel"><div class="retro"><div><h4>잘한 점</h4><ul><li>게임 로직을 고치지 않고 이벤트 구독만으로 HUD를 붙여 팀원 작업과 충돌을 줄였다.</li><li>ESC·툴팁처럼 여러 UI가 공유하는 동작을 한 곳으로 모았다.</li></ul></div><div><h4>다시 한다면</h4><ul><li>GC·프레임 개선은 처음부터 Profiler로 Before/After를 기록하겠다.</li><li>씬 간 수명주기는 구현 초기에 상태 다이어그램으로 정리하겠다.</li></ul></div></div></div>
   <div class="pager">
     <a href="../index.html#games"><span>← 처음으로</span><b>게임 목록</b></a>
     <a href="bonebreaker.html"><span>다른 게임 →</span><b>BoneBreaker</b></a>
   </div>
 </main>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="문제 해결 자세히">
+  <div class="mbox"><button class="mclose" aria-label="닫기">×</button>
+    <div class="mbody"></div>
+    <div class="mfoot"><button data-nav="-1">‹ 이전 사례</button><span id="mcount" style="font-size:13px;color:var(--dim)"></span>
+      <span style="display:flex;gap:8px"><a id="mpage" href="#">페이지로 열기 ↗</a><button data-nav="1">다음 사례 ›</button></span></div>
+  </div></div>
+<template id="tpl-esc-popup-stack" data-page="../troubleshooting/esc-popup-stack.html" data-game="Shotgun and Run" data-sib='["esc-popup-stack", "quickslot-lock", "smart-tooltip"]'><article class="case">
+  <div class="case-k">Shotgun and Run · 문제 해결</div>
+  <h2 class="ct">ESC 한 번에 창이 전부 닫히고 일시정지까지 열린다</h2>
+  <div class="ba"><span class="t b">전</span><span class="bt">팝업마다 ESC를 따로 받아 한꺼번에 닫히고 일시정지까지 열림</span><span class="ar">→</span><span class="t a">후</span><span class="at">ESC는 한 곳에서 받고, 가장 최근 창 하나만 닫음</span></div>
+  <div class="tabbar ctabs" role="tablist"><button role="tab" data-group="c-esc-popup-stack" data-tab="sum" class="on" aria-selected="true">요약</button><button role="tab" data-group="c-esc-popup-stack" data-tab="how" class="" aria-selected="false">해결 과정</button><button role="tab" data-group="c-esc-popup-stack" data-tab="think" class="" aria-selected="false">고민한 점</button><button role="tab" data-group="c-esc-popup-stack" data-tab="code" class="" aria-selected="false">코드</button><span class="res">LIFO 스택<small>ESC 처리를 한 곳으로</small></span></div>
+  <div data-group="c-esc-popup-stack" data-panel="sum" class="on" role="tabpanel"><div class="sumgrid"><div><svg viewBox="0 0 560 230" class="chart" role="img" aria-label="팝업 스택 그림"><rect x="40" y="30" width="220" height="64" rx="8" fill="#1d2923" stroke="#6fae3c" stroke-width="2"/><text x="56" y="56" class="lb">설정창</text><text x="56" y="76" class="ax">가장 최근에 연 창</text><text x="350" y="60" class="val">ESC 1번째</text><text x="440" y="60" class="ax">→ 설정창 닫힘</text><rect x="62" y="78" width="220" height="64" rx="8" fill="#1d2923" stroke="#2a3730" stroke-width="1"/><text x="78" y="104" class="lb">창고</text><text x="78" y="124" class="ax">먼저 연 창</text><text x="350" y="108" class="val">ESC 2번째</text><text x="440" y="108" class="ax">→ 창고 닫힘</text><rect x="84" y="126" width="220" height="64" rx="8" fill="#1d2923" stroke="#2a3730" stroke-width="1"/><text x="100" y="152" class="lb">인벤토리</text><text x="100" y="172" class="ax">먼저 연 창</text><text x="350" y="156" class="val">ESC 3번째</text><text x="440" y="156" class="ax">→ 인벤토리 닫힘</text><text x="40" y="222" class="ax">닫은 그 프레임에는 일시정지 메뉴가 열리지 않습니다. 컷씬 중에도 막습니다.</text></svg></div><dl class="star2"><div><dt>상황</dt><dd>인벤토리·창고·설정창이 각자 ESC를 처리해, 여러 창이 열려 있으면 한꺼번에 닫히거나 창고를 닫는 바로 그 프레임에 일시정지 메뉴가 같이 열렸습니다.</dd></div><div><dt>목표</dt><dd>ESC 한 번에 가장 최근 창 하나만 닫히고, 닫은 프레임과 컷씬 중에는 일시정지 메뉴가 열리지 않을 것.</dd></div><div><dt>한 일</dt><dd><code>IPopupUI</code> + <code>PopupManager</code> LIFO 스택으로 ESC 처리를 모으고, 닫은 프레임 번호로 중복 입력을 막았습니다.</dd></div><div><dt>결과</dt><dd>모든 팝업이 같은 규칙으로 역순 닫힘, 새 팝업은 인터페이스만 구현하면 됨.</dd></div></dl></div></div><div data-group="c-esc-popup-stack" data-panel="how" class="" role="tabpanel"><div class="howgrid"><div class="prose"><p><b>구조</b> — 각 팝업은 <code>IPopupUI</code>(<code>IsOpen</code>, <code>Close()</code>)만 구현하고 열릴 때 <code>PopupManager</code>에 등록합니다. ESC는 <code>TryCloseTopPopup()</code>이 먼저 처리하고, 닫을 팝업이 없을 때만 일시정지 메뉴로 넘어갑니다.</p>
+<p><b>동일 프레임 가드</b> — 닫은 프레임 번호를 기록해, 일시정지 메뉴는 <code>WasAnyPopupClosedThisFrame</code>이 참이면 열리지 않습니다.</p>
+<p><b>파괴된 참조 정리</b> — 씬 전환으로 팝업이 사라져도 스택에 남지 않도록 닫기 전에 정리합니다.</p></div><div><figure><img src="../img/shotgun/playtest.gif" alt="창고·강화 창이 겹치는 쉘터 화면" loading="lazy"><figcaption>창고·강화 창이 겹치는 쉘터 화면</figcaption></figure></div></div></div><div data-group="c-esc-popup-stack" data-panel="think" class="" role="tabpanel"><div class="thinks"><div><h4><i>01</i>왜 한 곳으로 모았나</h4><p>팝업마다 ESC를 받으면 어느 창이 닫힐지 보장할 수 없습니다. 각 팝업은 열림·닫힘만 알리고(IPopupUI), 무엇을 닫을지는 PopupManager 하나가 정하게 했습니다.</p></div><div><h4><i>02</i>같은 프레임 문제</h4><p>창고를 ESC로 닫는 바로 그 프레임에 일시정지 메뉴도 ESC를 받아 열렸습니다. 닫은 프레임 번호를 기록해, 그 프레임에는 일시정지가 열리지 않게 막았습니다.</p></div><div><h4><i>03</i>씬이 바뀔 때</h4><p>씬 전환으로 팝업 오브젝트가 사라져도 스택에 남지 않도록, 닫기 전에 파괴된 참조부터 정리합니다.</p></div></div></div><div data-group="c-esc-popup-stack" data-panel="code" class="" role="tabpanel"><div class="codewrap"><pre><code>public static bool WasAnyPopupClosedThisFrame =&gt; _lastClosedFrame == Time.frameCount;
+
+public static bool TryCloseTopPopup()
+{
+    CleanUpDeadReferences();
+    for (int i = _activePopups.Count - 1; i &gt;= 0; i--)
+    {
+        IPopupUI popup = _activePopups[i];
+        if (popup != null &amp;&amp; popup.IsOpen)
+        {
+            _activePopups.RemoveAt(i);
+            _lastClosedFrame = Time.frameCount;
+            popup.Close();
+            return true;
+        }
+    }
+    return false;
+}</code></pre><p>팝업 LIFO 스택으로 ESC 처리를 한 곳에 모으기</p></div></div>
+</article></template>
+<template id="tpl-quickslot-lock" data-page="../troubleshooting/quickslot-lock.html" data-game="Shotgun and Run" data-sib='["esc-popup-stack", "quickslot-lock", "smart-tooltip"]'><article class="case">
+  <div class="case-k">Shotgun and Run · 문제 해결</div>
+  <h2 class="ct">마지막 소모품을 쓰면 총이 나가지 않는다</h2>
+  <div class="ba"><span class="t b">전</span><span class="bt">마지막 소모품을 써도 선택이 남아 사격이 잠김</span><span class="ar">→</span><span class="t a">후</span><span class="at">수량이 0이 되는 순간 선택을 풀고 기본 무기로 돌아감</span></div>
+  <div class="tabbar ctabs" role="tablist"><button role="tab" data-group="c-quickslot-lock" data-tab="sum" class="on" aria-selected="true">요약</button><button role="tab" data-group="c-quickslot-lock" data-tab="how" class="" aria-selected="false">해결 과정</button><button role="tab" data-group="c-quickslot-lock" data-tab="think" class="" aria-selected="false">고민한 점</button><button role="tab" data-group="c-quickslot-lock" data-tab="code" class="" aria-selected="false">코드</button><span class="res">사격 잠김 해결<small>치명적 진행 불가 버그</small></span></div>
+  <div data-group="c-quickslot-lock" data-panel="sum" class="on" role="tabpanel"><div class="sumgrid"><div><div class="flowcol"><div class="fb"><span>1</span>소모품 사용</div><div class="fa">↓</div><div class="fb"><span>2</span>인벤토리가 수량 변경 이벤트를 보냄</div><div class="fa">↓</div><div class="fb"><span>3</span>퀵슬롯 UI가 구독 중 → 0개인지 확인</div><div class="fa">↓</div><div class="fb"><span>4</span>0개면 선택 해제</div><div class="fa">↓</div><div class="fb on"><span>5</span>기본 무기로 돌아가 바로 사격 가능</div></div><div class="flowold"><b>고치기 전</b> 0개가 돼도 선택이 남아 사격 대신 소모품 모드에 갇힘</div></div><dl class="star2"><div><dt>상황</dt><dd>퀵슬롯에서 소모품을 고르면 사격 대신 소모품 모드가 되는데, 마지막 하나를 쓴 뒤에도 선택이 풀리지 않아 플레이어가 총을 쏠 수 없었습니다. 씬 전환 때 플레이어가 UI보다 늦게 생성되면 참조가 비기도 했습니다.</dd></div><div><dt>목표</dt><dd>0개가 되면 선택을 해제해 기본 무기로 돌아가고, 씬 로드 순서와 상관없이 UI가 플레이어 인벤토리를 찾을 것.</dd></div><div><dt>한 일</dt><dd>참조를 필요한 시점에 채우는 <code>ResolveDependencies</code>로 바꾸고, 수량 변경 이벤트를 구독해 0개면 선택을 해제했습니다.</dd></div><div><dt>결과</dt><dd>소진 직후 바로 사격 가능, 쉘터 ↔ 던전 간 퀵슬롯 유지, 생환 시 저장 / 사망 시 초기화.</dd></div></dl></div></div><div data-group="c-quickslot-lock" data-panel="how" class="" role="tabpanel"><div class="howgrid"><div class="prose"><p>참조를 Awake에서 한 번에 잡지 않고, 필요한 시점에 플레이어에서 찾아 채우도록 바꿨습니다. 이후 인벤토리의 수량 변경 이벤트를 구독해, 선택된 슬롯이 0개가 되면 <code>ConsumableSelectionController</code>의 선택을 해제합니다. 쉘터에서도 클릭과 단축키(1·2·3)로 토글되도록 같은 컨트롤러에 연결했습니다.</p></div><div><figure><img src="../img/shotgun/17_vignette-2.gif" alt="소모품 퀵슬롯(하단)과 전투 HUD" loading="lazy"><figcaption>소모품 퀵슬롯(하단)과 전투 HUD</figcaption></figure></div></div></div><div data-group="c-quickslot-lock" data-panel="think" class="" role="tabpanel"><div class="thinks"><div><h4><i>01</i>처음 방식이 깨진 이유</h4><p>처음엔 Awake에서 참조를 한 번에 잡았는데, 씬이 바뀔 때 플레이어가 UI보다 늦게 생성되면 참조가 비었습니다. 필요한 시점에 찾아 채우는 방식(ResolveDependencies)으로 바꿨습니다.</p></div><div><h4><i>02</i>왜 이벤트로 풀었나</h4><p>UI가 매번 수량을 확인하는 대신 인벤토리의 수량 변경 이벤트를 구독해, 0개가 되는 순간에만 선택을 해제합니다.</p></div><div><h4><i>03</i>다시 한다면</h4><p>씬 간 수명주기는 구현 초기에 상태 다이어그램으로 정리해 이런 버그를 미리 막겠습니다.</p></div></div></div><div data-group="c-quickslot-lock" data-panel="code" class="" role="tabpanel"><div class="codewrap"><pre><code>public bool ResolveDependencies()
+{
+    if (_inventory != null &amp;&amp; _selectionController != null)
+        return true;
+
+    var player = Player.Player.PlayerInstance;
+    if (player != null)
+    {
+        _inventory ??= player.ConsumableInventory ?? player.GetComponent&lt;PlayerConsumableInventory&gt;();
+        _selectionController ??= player.GetComponentInChildren&lt;ConsumableSelectionController&gt;();
+        return _inventory != null &amp;&amp; _selectionController != null;
+    }
+    return false;
+}</code></pre><p>수량 이벤트를 구독해 0개가 되면 선택 해제</p></div></div>
+</article></template>
+<template id="tpl-smart-tooltip" data-page="../troubleshooting/smart-tooltip.html" data-game="Shotgun and Run" data-sib='["esc-popup-stack", "quickslot-lock", "smart-tooltip"]'><article class="case">
+  <div class="case-k">Shotgun and Run · 문제 해결</div>
+  <h2 class="ct">툴팁이 화면 밖으로 잘리고 호버마다 GC가 생긴다</h2>
+  <div class="ba"><span class="t b">전</span><span class="bt">커서 오른쪽 아래로만 나와 가장자리에서 잘리고, 호버마다 새로 할당</span><span class="ar">→</span><span class="t a">후</span><span class="at">공간이 부족한 쪽으로 피벗을 뒤집고, 리스트와 문자열을 재사용</span></div>
+  <div class="tabbar ctabs" role="tablist"><button role="tab" data-group="c-smart-tooltip" data-tab="sum" class="on" aria-selected="true">요약</button><button role="tab" data-group="c-smart-tooltip" data-tab="how" class="" aria-selected="false">해결 과정</button><button role="tab" data-group="c-smart-tooltip" data-tab="think" class="" aria-selected="false">고민한 점</button><button role="tab" data-group="c-smart-tooltip" data-tab="code" class="" aria-selected="false">코드</button><span class="res">Zero-GC 호버<small>리스트·문자열 반복 할당 제거</small></span></div>
+  <div data-group="c-smart-tooltip" data-panel="sum" class="on" role="tabpanel"><div class="sumgrid"><div><svg viewBox="0 0 560 270" class="chart" role="img" aria-label="툴팁 피벗 반전 그림"><rect x="10" y="10" width="262" height="118" rx="8" fill="#18221d" stroke="#2a3730" stroke-width="1.5"/><text x="20" y="28" class="ax">기본</text><rect x="104" y="53" width="104" height="34" rx="6" fill="#1d2923" stroke="#6fae3c" stroke-width="1.5"/><text x="114" y="75" class="ax" fill="#e7efe9">오른쪽 아래로 띄움</text><path d="M94,45 l0,13 l3.5,-3.5 l4.5,7 l2.5,-1.5 l-4.5,-6.5 l5.5,0 z" fill="#e7efe9"/><rect x="288" y="10" width="262" height="118" rx="8" fill="#18221d" stroke="#2a3730" stroke-width="1.5"/><text x="298" y="28" class="ax">오른쪽 끝</text><rect x="410" y="53" width="104" height="34" rx="6" fill="#1d2923" stroke="#6fae3c" stroke-width="1.5"/><text x="420" y="75" class="ax" fill="#e7efe9">왼쪽으로 뒤집음</text><path d="M524,45 l0,13 l3.5,-3.5 l4.5,7 l2.5,-1.5 l-4.5,-6.5 l5.5,0 z" fill="#e7efe9"/><rect x="10" y="144" width="262" height="118" rx="8" fill="#18221d" stroke="#2a3730" stroke-width="1.5"/><text x="20" y="162" class="ax">아래 끝</text><rect x="104" y="206" width="104" height="34" rx="6" fill="#1d2923" stroke="#6fae3c" stroke-width="1.5"/><text x="114" y="228" class="ax" fill="#e7efe9">위로 뒤집음</text><path d="M94,248 l0,13 l3.5,-3.5 l4.5,7 l2.5,-1.5 l-4.5,-6.5 l5.5,0 z" fill="#e7efe9"/><rect x="288" y="144" width="262" height="118" rx="8" fill="#18221d" stroke="#2a3730" stroke-width="1.5"/><text x="298" y="162" class="ax">오른쪽 아래 모서리</text><rect x="410" y="206" width="104" height="34" rx="6" fill="#1d2923" stroke="#6fae3c" stroke-width="1.5"/><text x="420" y="228" class="ax" fill="#e7efe9">둘 다 뒤집음</text><path d="M524,248 l0,13 l3.5,-3.5 l4.5,7 l2.5,-1.5 l-4.5,-6.5 l5.5,0 z" fill="#e7efe9"/></svg><p class="vnote">커서 위치를 캔버스 좌표로 바꾼 뒤, 툴팁 크기만큼 공간이 부족한 쪽의 피벗과 오프셋을 뒤집습니다.</p></div><dl class="star2"><div><dt>상황</dt><dd>툴팁이 커서 오른쪽 아래로만 나와 가장자리 슬롯에서 잘렸고, 재료 사용처를 보여주려고 호버할 때마다 리스트와 문자열을 새로 만들었습니다.</dd></div><div><dt>목표</dt><dd>어디서든 툴팁 전체가 화면 안에 보이고, 호버 시 새 할당이 없으며, 재료라면 사용처를 함께 보여줄 것.</dd></div><div><dt>한 일</dt><dd>캔버스 경계 기준 피벗 자동 반전, 레시피 카탈로그 역조회, 리스트·StringBuilder·PointerEventData 캐싱, 툴팁 프리팹 단일화.</dd></div><div><dt>결과</dt><dd>네 모서리 어디서도 잘리지 않고 호버 시 반복 할당 제거.</dd></div></dl></div></div><div data-group="c-smart-tooltip" data-panel="how" class="" role="tabpanel"><div class="howgrid"><div class="prose"><p><b>스마트 피벗</b> — 커서 위치를 캔버스 로컬 좌표로 바꾼 뒤, 툴팁 크기만큼 오른쪽·아래 공간이 부족하면 피벗과 오프셋을 반대쪽으로 뒤집습니다.</p>
+<p><b>재료 사용처 역추적</b> — 무기 강화·소모품 제작 레시피 카탈로그(ScriptableObject)를 거꾸로 조회해 툴팁에 표시합니다. 결과 리스트는 비우고 재사용하며 문구는 <code>StringBuilder</code> 하나로 조립합니다.</p>
+<p><b>구조 정리</b> — 씬마다 흩어진 툴팁을 프리팹 하나로 분리해 <code>DontDestroyOnLoad</code> 싱글톤으로 통합하고, 인벤토리가 루트 상자를 직접 참조하던 결합을 없앴습니다.</p></div><div><figure><img src="../img/shotgun/12_loot-chest.gif" alt="루트 상자 ↔ 인벤토리, 아이템 툴팁" loading="lazy"><figcaption>루트 상자 ↔ 인벤토리, 아이템 툴팁</figcaption></figure></div></div></div><div data-group="c-smart-tooltip" data-panel="think" class="" role="tabpanel"><div class="thinks"><div><h4><i>01</i>처음 방식이 깨진 이유</h4><p>툴팁을 항상 커서 오른쪽 아래에 띄웠더니 화면 오른쪽·아래 슬롯에서 잘렸습니다. 툴팁 크기만큼 공간이 부족한 쪽을 검사해 피벗을 반대로 뒤집게 했습니다.</p></div><div><h4><i>02</i>할당을 없앤 방법</h4><p>재료 사용처를 보여주려고 호버마다 만들던 리스트와 문자열을, 비우고 다시 쓰는 리스트와 StringBuilder 하나로 바꿨습니다.</p></div><div><h4><i>03</i>구조 정리</h4><p>씬마다 따로 있던 툴팁을 프리팹 하나로 합치고, 인벤토리가 루트 상자를 직접 참조하던 결합을 없앴습니다.</p></div><div><h4><i>04</i>아쉬운 점</h4><p>Profiler로 전후 GC 수치를 남기지 못했습니다. 다음에는 처음부터 Before/After를 기록하겠습니다.</p></div></div></div><div data-group="c-smart-tooltip" data-panel="code" class="" role="tabpanel"><div class="codewrap"><pre><code>// X축: 오른쪽 공간 검사
+if (localMousePos.x + _cursorOffset.x + width &gt; canvasMaxX) { pivot.x = 1f; offset.x = -_cursorOffset.x; }
+else                                                       { pivot.x = 0f; offset.x =  _cursorOffset.x; }
+
+// Y축: 아래쪽 공간 검사
+if (localMousePos.y - _cursorOffset.y - height &lt; canvasMinY) { pivot.y = 0f; offset.y =  _cursorOffset.y; }
+else                                                         { pivot.y = 1f; offset.y = -_cursorOffset.y; }
+
+_tooltipRectTransform.pivot = pivot;</code></pre><p>피벗 자동 반전과 리스트·문자열 버퍼 재사용</p></div></div>
+</article></template>
 <footer><div class="wrap"><span>© 2026 김호준</span><span>Unity · C#</span></div></footer>
 <script>
-// 컴퓨터에서 파일로 바로 열면(file://) 유튜브가 '오류 153'을 내므로 썸네일 링크로 대신 보여준다. github.io에서는 그대로 재생된다.
 function ytFallback(root){ if(location.protocol!=='file:')return;
   (root||document).querySelectorAll('iframe[src*="youtube"]').forEach(f=>{const id=f.src.split('/embed/')[1].split('?')[0];
     const a=document.createElement('a');a.href='https://www.youtube.com/watch?v='+id;a.target='_blank';a.className='ytfb';
     a.innerHTML='<img src="https://img.youtube.com/vi/'+id+'/hqdefault.jpg" alt=""><span>▶ 유튜브에서 보기</span>';f.replaceWith(a);});}
 ytFallback();
+function wakeLazy(p){ p.querySelectorAll('.ytlazy:empty').forEach(d=>{
+  d.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+d.dataset.yt+'?rel=0" title="트레일러" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>'; ytFallback(d);});}
+function showTab(group,name){
+  document.querySelectorAll('[data-group="'+group+'"][data-tab]').forEach(b=>{const on=b.dataset.tab===name;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+  document.querySelectorAll('[data-group="'+group+'"][data-panel]').forEach(p=>{const on=p.dataset.panel===name;
+    if(!on&&p.classList.contains('on')) p.querySelectorAll('video').forEach(v=>v.pause());
+    p.classList.toggle('on',on); if(on) wakeLazy(p);});
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tab][data-group]'); if(b) showTab(b.dataset.group,b.dataset.tab);});
+
+/* 문제 해결 팝업 */
+const modal=document.getElementById('modal');
+let curCase=null;
+function openCase(slug,push){
+  const tpl=document.getElementById('tpl-'+slug); if(!tpl||!modal) return false;
+  const body=modal.querySelector('.mbody'); body.innerHTML=''; body.appendChild(tpl.content.cloneNode(true)); body.scrollTop=0;
+  curCase=slug; modal.classList.add('open'); document.body.classList.add('noscroll');
+  modal.querySelector('#mpage').href=tpl.dataset.page;
+  const sib=JSON.parse(tpl.dataset.sib); const i=sib.indexOf(slug);
+  modal.querySelector('#mcount').textContent=tpl.dataset.game+' · '+(i+1)+' / '+sib.length;
+  if(push!==false) history.replaceState(null,'','#case='+slug);
+  modal.querySelector('.mclose').focus();
+  return true;
+}
+function closeCase(){ if(!modal) return; modal.classList.remove('open'); document.body.classList.remove('noscroll'); modal.querySelector('.mbody').innerHTML=''; curCase=null;
+  if(location.hash.startsWith('#case=')) history.replaceState(null,'',location.pathname+location.search); }
+function navCase(d){ const tpl=document.getElementById('tpl-'+curCase); const sib=JSON.parse(tpl.dataset.sib); const i=sib.indexOf(curCase); openCase(sib[(i+d+sib.length)%sib.length]); }
+document.addEventListener('click',e=>{
+  const o=e.target.closest('[data-case]'); if(o){ if(openCase(o.dataset.case)) e.preventDefault(); return; }
+  if(!modal) return;
+  if(e.target===modal||e.target.closest('.mclose')) closeCase();
+  const n=e.target.closest('[data-nav]'); if(n) navCase(+n.dataset.nav);
+});
+document.addEventListener('keydown',e=>{ if(!modal||!modal.classList.contains('open')) return;
+  if(e.key==='Escape') closeCase(); if(e.key==='ArrowRight') navCase(1); if(e.key==='ArrowLeft') navCase(-1); });
+(function(){ const h=location.hash;
+  if(h.startsWith('#case=')) openCase(h.slice(6),false);
+  else if(h.length>1){ const b=document.querySelector('[data-tab="'+h.slice(1)+'"][data-group]'); if(b){ showTab(b.dataset.group,b.dataset.tab); } } })();
 </script>
 </body>
 </html>
