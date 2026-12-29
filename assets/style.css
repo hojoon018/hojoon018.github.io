@@ -187,7 +187,8 @@ pre code{background:none;padding:0;color:#d0ddd4}
 /* ── v4 ── */
 .me .sub em{font-style:normal;color:var(--lime)}
 .intro{padding:52px 0 36px}
-.intro .wrap{grid-template-columns:390px 1fr}
+.intro .wrap{grid-template-columns:410px 1fr}
+section[id]{scroll-margin-top:72px}
 
 /* 역량 */
 .caps{padding:0 0 64px}
@@ -348,6 +349,49 @@ body.noscroll{overflow:hidden}
 .retro ul{padding-left:18px;color:#c3d1c8;font-size:14.5px}
 .retro li{margin-bottom:6px}
 .pcase{border:1px solid var(--line);border-radius:18px;padding:24px 26px;background:var(--bg)}
+
+/* v5 */
+.steps{list-style:none;counter-reset:st;display:flex;flex-direction:column;gap:10px}
+.steps li{counter-increment:st;border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 48px;background:var(--bg2);position:relative}
+.steps li::before{content:counter(st);position:absolute;left:14px;top:12px;width:22px;height:22px;border-radius:6px;background:#22302a;color:var(--lime);font-size:12px;font-weight:800;display:grid;place-items:center}
+.steps b{display:block;font-size:14.5px;margin-bottom:2px}
+.steps span{font-size:14px;color:#c3d1c8;line-height:1.65}
+.cl{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.cl code{font-size:13px;color:var(--lime);background:#1d2923}
+.cl span{font-size:12.5px;color:var(--dim)}
+.codewrap pre code{display:block}
+.ln{display:block;padding:0 6px;margin:0 -6px;white-space:pre}
+.ln.hl{background:rgba(168,224,99,.10);box-shadow:inset 2px 0 0 var(--lime)}
+.cnotes{padding-left:18px;margin-top:4px}
+.cnotes li{font-size:14px;color:#c3d1c8;margin-bottom:4px}
+.chip.link{font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;color:#dfe9e2;border:0;text-decoration:underline;text-decoration-color:rgba(168,224,99,.5);text-underline-offset:3px}
+.chip.link:hover{background:#26352d;color:var(--lime)}
+#clipbox .clip{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s}
+#clipbox .clip.on{opacity:1}
+.cdots{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:6px;z-index:2}
+.cdots button{width:9px;height:9px;border-radius:50%;border:0;background:rgba(255,255,255,.35);cursor:pointer;padding:0}
+.cdots button.on{background:var(--lime);width:22px;border-radius:5px}
+.cbadge{position:absolute;left:12px;top:12px;z-index:2;font-size:12px;font-weight:700;background:rgba(10,14,12,.72);border:1px solid rgba(168,224,99,.4);color:var(--lime);padding:4px 10px;border-radius:999px}
+
+@media (max-width:960px){
+  .intro .wrap{grid-template-columns:1fr}
+  header.top nav{display:flex}
+  header.top nav a{padding:6px 7px;font-size:13px}
+  .brand small{display:none}
+  .modal{padding:0}
+  .mbox{width:100%;height:100%;max-height:none;border-radius:0;border:0}
+  .mbody{padding:16px 16px 12px}
+  .case h2.ct{font-size:20px}
+  .ctabs{flex-wrap:nowrap;overflow-x:auto}
+  .ctabs button{white-space:nowrap;padding:10px 10px}
+  .ctabs .res{display:none}
+  .mfoot{padding:10px 12px}
+  #mpage,#mcount{display:none}
+  .tcells{grid-template-columns:1fr 1fr}
+  .gpanel .left{padding:14px}.gpanel .right{padding:20px 18px}
+  .me{padding:28px 24px}
+  .sgrid{grid-template-columns:1fr}
+}
 
 @media (max-width:960px){
   .capgrid,.gpanel .in,.sumgrid,.howgrid,.thinks,.ovgrid,.retro,.stack2{grid-template-columns:1fr}
