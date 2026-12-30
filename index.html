@@ -25,6 +25,7 @@
 </div></header>
 
 <section class="intro">
+  <div class="secbg" id="introbg"><i class="on" style="background-image:url('assets/bg-bonebreaker.jpg')"></i><i style="background-image:url('assets/bg-shotgun.jpg')"></i></div>
   <div class="wrap">
     <div class="me">
       <div class="hello">안녕하세요,</div>
@@ -58,6 +59,7 @@
 </section>
 
 <section class="block-sec tight" id="games">
+  <div class="secbg" id="gamesbg"><i class="on" data-k="bonebreaker" style="background-image:url('assets/bg-bonebreaker.jpg')"></i><i data-k="shotgun-and-run" style="background-image:url('assets/bg-shotgun.jpg')"></i></div>
   <div class="wrap">
     <div class="sec-title"><h2>게임</h2><span>버튼을 누르면 해결한 문제와 설계 선택이 이 화면에서 열립니다.</span></div>
     <div class="tabbar gtabs" role="tablist"><button role="tab" data-group="game" data-tab="bonebreaker" class="on" aria-selected="true"><b>BoneBreaker</b><small>적 AI · 전투</small></button><button role="tab" data-group="game" data-tab="shotgun-and-run" class="" aria-selected="false"><b>Shotgun and Run</b><small>UI 전 영역</small></button></div>
@@ -173,6 +175,7 @@ ytFallback();
 function wakeLazy(p){ p.querySelectorAll('.ytlazy:empty').forEach(d=>{
   d.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+d.dataset.yt+'?rel=0" title="트레일러" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>'; ytFallback(d);});}
 function showTab(group,name){
+  if(group==='game') document.querySelectorAll('#gamesbg i').forEach(x=>x.classList.toggle('on',x.dataset.k===name));
   document.querySelectorAll('[data-group="'+group+'"][data-tab]').forEach(b=>{const on=b.dataset.tab===name;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
   document.querySelectorAll('[data-group="'+group+'"][data-panel]').forEach(p=>{const on=p.dataset.panel===name;
     if(!on&&p.classList.contains('on')) p.querySelectorAll('video').forEach(v=>v.pause());
@@ -242,7 +245,9 @@ function startClips(){ clearInterval(ctimer); ctimer=setInterval(()=>showClip(ci
 clipDots.forEach(d=>d.onclick=()=>{showClip(+d.dataset.clip);startClips();});
 startClips();
 const hinfo=[null,["Shotgun and Run 트레일러","projects/shotgun-and-run.html","Shotgun and Run 자세히 →"]];
+const ibg=[...document.querySelectorAll('#introbg i')];
 htabs.forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
+  ibg.forEach((x,k)=>x.classList.toggle('on',k===i));
   htabs.forEach(x=>x.classList.toggle('on',x===b));hvs.forEach((v,k)=>v.classList.toggle('on',k===i));
   if(i===0){ startClips(); hslot.innerHTML=''; hcap.innerHTML='<span id="capText">'+clipEls[ci].dataset.cap+'</span><a href="projects/bonebreaker.html">트레일러 · 자세히 →</a>'; return; }
   clearInterval(ctimer);

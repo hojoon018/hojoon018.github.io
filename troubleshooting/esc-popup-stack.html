@@ -48,6 +48,7 @@ ytFallback();
 function wakeLazy(p){ p.querySelectorAll('.ytlazy:empty').forEach(d=>{
   d.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+d.dataset.yt+'?rel=0" title="트레일러" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>'; ytFallback(d);});}
 function showTab(group,name){
+  if(group==='game') document.querySelectorAll('#gamesbg i').forEach(x=>x.classList.toggle('on',x.dataset.k===name));
   document.querySelectorAll('[data-group="'+group+'"][data-tab]').forEach(b=>{const on=b.dataset.tab===name;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
   document.querySelectorAll('[data-group="'+group+'"][data-panel]').forEach(p=>{const on=p.dataset.panel===name;
     if(!on&&p.classList.contains('on')) p.querySelectorAll('video').forEach(v=>v.pause());
