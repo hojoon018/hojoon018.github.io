@@ -350,6 +350,46 @@ body.noscroll{overflow:hidden}
 .retro li{margin-bottom:6px}
 .pcase{border:1px solid var(--line);border-radius:18px;padding:24px 26px;background:var(--bg)}
 
+/* v7 정리 */
+.intro{position:relative;overflow:hidden}
+.intro::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,21,18,.25) 0%,rgba(15,21,18,.7) 72%,var(--bg) 100%),url('bg-bonebreaker.jpg') center/cover;opacity:1;pointer-events:none}
+.intro .wrap{position:relative}
+.me{background:rgba(19,27,23,.82);backdrop-filter:blur(6px)}
+.cap{padding:20px 22px}
+.cap p{margin-bottom:12px}
+.evlink{font:inherit;font-size:13px;font-weight:700;color:var(--lime);background:none;border:0;padding:0;cursor:pointer;text-align:left;margin-top:auto}
+.evlink:hover{text-decoration:underline;text-underline-offset:4px}
+.gpanel2{position:relative;display:grid;grid-template-columns:1.2fr 1fr;gap:34px;align-items:center;padding:30px;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:var(--bg2)}
+.gpanel2 .pbg{position:absolute;inset:0;background-size:cover;background-position:center;pointer-events:none}
+.gpanel2 .pbg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(19,27,23,.5),rgba(19,27,23,.93) 55%)}
+.gpanel2>:not(.pbg){position:relative}
+.gvid,.rot{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000;border:1px solid rgba(255,255,255,.08);box-shadow:0 24px 60px -20px rgba(0,0,0,.7)}
+.gvid video{width:100%;height:100%;object-fit:cover;display:block}
+.rot .clip{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s;image-rendering:pixelated}
+.rot .clip.on{opacity:1}
+.rcap{position:absolute;left:0;right:0;bottom:0;padding:26px 16px 30px;font-size:13.5px;font-weight:600;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.75));z-index:1}
+.rot .cdots{bottom:10px}
+.ginfo .kind{font-size:13px;font-weight:700;color:var(--lime)}
+.ginfo h3{font-size:36px;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin:6px 0 6px}
+.ginfo .myrole{font-size:15px;font-weight:700;color:#dfe9e2}
+.ginfo .one{color:#b9c8be;font-size:15px;margin:12px 0 16px}
+.keys{list-style:none;display:flex;flex-direction:column;gap:7px;margin-bottom:16px}
+.keys li{font-size:14.5px;color:#c3d1c8;padding-left:16px;position:relative}
+.keys li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;border-radius:2px;background:var(--lime)}
+.keys b{color:var(--lime);font-weight:800}
+.gbtns{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:20px}
+.gbtns .btn{font:inherit;font-weight:700;font-size:14.5px;cursor:pointer;color:var(--text)}
+.gbtns .btn.main{color:#14200f}
+.gbtns .go{margin-left:6px}
+.modal{background-color:rgba(6,9,7,.8);background-size:cover;background-position:center}
+.mbox{background:rgba(15,21,18,.97)}
+.modal.nofoot .mfoot{display:none}
+.mswitch{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;padding-right:50px}
+.mswitch button{font:inherit;font-size:13px;font-weight:700;color:var(--muted);background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:6px 13px;cursor:pointer}
+.mswitch button i{font-style:normal;color:var(--dim);margin-right:6px}
+.mswitch button.on{color:var(--text);border-color:var(--lime)}
+.mswitch button.on i{color:var(--lime)}
+
 /* v6 설계 선택 */
 .rtabs{border-bottom:1px solid var(--line);margin-bottom:4px;gap:2px;align-items:center}
 .rtabs button{font-size:14px;font-weight:700;color:var(--muted);background:transparent;border:0;border-bottom:2px solid transparent;padding:8px 10px;margin-bottom:-1px}
@@ -396,6 +436,8 @@ body.noscroll{overflow:hidden}
 
 @media (max-width:960px){
   .intro .wrap{grid-template-columns:1fr}
+  .gpanel2{grid-template-columns:1fr;padding:16px;gap:18px}
+  .ginfo h3{font-size:28px}
   .dgrid{grid-template-columns:1fr}
   .rhint{display:none}
   header.top nav{display:flex}

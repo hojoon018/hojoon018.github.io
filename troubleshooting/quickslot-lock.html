@@ -60,7 +60,12 @@ const modal=document.getElementById('modal');
 let curCase=null;
 function openCase(slug,push){
   const tpl=document.getElementById('tpl-'+slug); if(!tpl||!modal) return false;
-  const body=modal.querySelector('.mbody'); body.innerHTML=''; body.appendChild(tpl.content.cloneNode(true)); body.scrollTop=0;
+  const body=modal.querySelector('.mbody'); body.innerHTML='';
+  const names=JSON.parse(tpl.dataset.names||'{}'), sibs=JSON.parse(tpl.dataset.sib);
+  const sw=document.createElement('div'); sw.className='mswitch';
+  sw.innerHTML=sibs.map((x,k)=>'<button data-case="'+x+'" class="'+(x===slug?'on':'')+'"><i>0'+(k+1)+'</i>'+(names[x]||'')+'</button>').join('');
+  body.appendChild(sw); body.appendChild(tpl.content.cloneNode(true)); body.scrollTop=0;
+  modal.classList.remove('nofoot'); modal.style.backgroundImage='linear-gradient(rgba(6,9,7,.7),rgba(6,9,7,.7)),url("'+tpl.dataset.bg+'")';
   curCase=slug; modal.classList.add('open'); document.body.classList.add('noscroll');
   modal.querySelector('#mpage').href=tpl.dataset.page;
   const sib=JSON.parse(tpl.dataset.sib); const i=sib.indexOf(slug);
@@ -69,17 +74,34 @@ function openCase(slug,push){
   modal.querySelector('.mclose').focus();
   return true;
 }
+function openDesign(key){
+  const tpl=document.getElementById('dsg-'+key); if(!tpl||!modal) return false;
+  const body=modal.querySelector('.mbody'); body.innerHTML=''; body.appendChild(tpl.content.cloneNode(true)); body.scrollTop=0;
+  modal.classList.add('nofoot'); modal.style.backgroundImage='linear-gradient(rgba(6,9,7,.7),rgba(6,9,7,.7)),url("'+tpl.dataset.bg+'")';
+  curCase=null; modal.classList.add('open'); document.body.classList.add('noscroll'); modal.querySelector('.mclose').focus(); return true;
+}
 function closeCase(){ if(!modal) return; modal.classList.remove('open'); document.body.classList.remove('noscroll'); modal.querySelector('.mbody').innerHTML=''; curCase=null;
   if(location.hash.startsWith('#case=')) history.replaceState(null,'',location.pathname+location.search); }
 function navCase(d){ const tpl=document.getElementById('tpl-'+curCase); const sib=JSON.parse(tpl.dataset.sib); const i=sib.indexOf(curCase); openCase(sib[(i+d+sib.length)%sib.length]); }
 document.addEventListener('click',e=>{
   const o=e.target.closest('[data-case]'); if(o){ if(openCase(o.dataset.case)) e.preventDefault(); return; }
+  const dz=e.target.closest('[data-design]'); if(dz){ if(openDesign(dz.dataset.design)) e.preventDefault(); return; }
   if(!modal) return;
   if(e.target===modal||e.target.closest('.mclose')) closeCase();
   const n=e.target.closest('[data-nav]'); if(n) navCase(+n.dataset.nav);
 });
 document.addEventListener('keydown',e=>{ if(!modal||!modal.classList.contains('open')) return;
-  if(e.key==='Escape') closeCase(); if(e.key==='ArrowRight') navCase(1); if(e.key==='ArrowLeft') navCase(-1); });
+  if(e.key==='Escape') closeCase(); if(!curCase) return; if(e.key==='ArrowRight') navCase(1); if(e.key==='ArrowLeft') navCase(-1); });
+/* 장면 돌려 보기 (보이는 것만) */
+document.querySelectorAll('[data-rot]').forEach(r=>{ const im=[...r.querySelectorAll('.clip')], ds=[...r.querySelectorAll('.cdots button')], cap=r.querySelector('.rcap'); let i=0;
+  const show=k=>{ i=(k+im.length)%im.length; im.forEach((c,n)=>{ if(n===i&&!c.src&&c.dataset.src) c.src=c.dataset.src; c.classList.toggle('on',n===i); }); ds.forEach((d,n)=>d.classList.toggle('on',n===i)); if(cap) cap.textContent=im[i].dataset.cap; };
+  ds.forEach(d=>d.onclick=()=>show(+d.dataset.i)); setInterval(()=>{ if(r.offsetParent) show(i+1); },5500); });
+/* 게임 칸 영상: 화면에 보일 때만 재생 (넓은 화면) */
+if(window.matchMedia('(min-width: 961px)').matches && 'IntersectionObserver' in window){
+  const vo=new IntersectionObserver(es=>es.forEach(en=>{ const v=en.target; if(en.isIntersecting&&v.offsetParent){ v.play().catch(()=>{}); } else { v.pause(); } }),{threshold:.4});
+  document.querySelectorAll('video[data-auto]').forEach(v=>vo.observe(v));
+  document.addEventListener('click',e=>{ if(e.target.closest('[data-group="game"]')) setTimeout(()=>document.querySelectorAll('video[data-auto]').forEach(v=>{ if(v.offsetParent){ const r=v.getBoundingClientRect(); if(r.top<innerHeight&&r.bottom>0) v.play().catch(()=>{}); } }),50); });
+}
 (function(){ const h=location.hash;
   if(h.startsWith('#case=')) openCase(h.slice(6),false);
   else if(h.length>1){ const b=document.querySelector('[data-tab="'+h.slice(1)+'"][data-group]'); if(b){ showTab(b.dataset.group,b.dataset.tab); } } })();
