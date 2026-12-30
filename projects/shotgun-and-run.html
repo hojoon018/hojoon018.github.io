@@ -109,7 +109,7 @@ function openCase(slug,push){
   const sw=document.createElement('div'); sw.className='mswitch';
   sw.innerHTML=sibs.map((x,k)=>'<button data-case="'+x+'" class="'+(x===slug?'on':'')+'"><i>0'+(k+1)+'</i>'+(names[x]||'')+'</button>').join('');
   body.appendChild(sw); body.appendChild(tpl.content.cloneNode(true)); body.scrollTop=0;
-  modal.classList.remove('nofoot'); modal.style.backgroundImage='linear-gradient(rgba(6,9,7,.7),rgba(6,9,7,.7)),url("'+tpl.dataset.bg+'")';
+  modal.classList.remove('nofoot'); modal.style.backgroundImage='linear-gradient(rgba(6,9,7,.45),rgba(6,9,7,.45)),url("'+tpl.dataset.bg+'")';
   curCase=slug; modal.classList.add('open'); document.body.classList.add('noscroll');
   modal.querySelector('#mpage').href=tpl.dataset.page;
   const sib=JSON.parse(tpl.dataset.sib); const i=sib.indexOf(slug);
@@ -121,7 +121,7 @@ function openCase(slug,push){
 function openDesign(key){
   const tpl=document.getElementById('dsg-'+key); if(!tpl||!modal) return false;
   const body=modal.querySelector('.mbody'); body.innerHTML=''; body.appendChild(tpl.content.cloneNode(true)); body.scrollTop=0;
-  modal.classList.add('nofoot'); modal.style.backgroundImage='linear-gradient(rgba(6,9,7,.7),rgba(6,9,7,.7)),url("'+tpl.dataset.bg+'")';
+  modal.classList.add('nofoot'); modal.style.backgroundImage='linear-gradient(rgba(6,9,7,.45),rgba(6,9,7,.45)),url("'+tpl.dataset.bg+'")';
   curCase=null; modal.classList.add('open'); document.body.classList.add('noscroll'); modal.querySelector('.mclose').focus(); return true;
 }
 function closeCase(){ if(!modal) return; modal.classList.remove('open'); document.body.classList.remove('noscroll'); modal.querySelector('.mbody').innerHTML=''; curCase=null;
