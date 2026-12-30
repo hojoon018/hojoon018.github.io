@@ -12,7 +12,7 @@
 <meta property="og:url" content="https://hojoon018.github.io/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="assets/style.css?v=202612301506">
+<link rel="stylesheet" href="assets/style.css?v=202612301515">
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -42,10 +42,10 @@
         <button data-i="1" style="--c:var(--sr)"><i></i>Shotgun and Run</button>
       </div>
       <div class="screen">
-        <div class="v on" id="clipbox"><img class="clip on" src="img/bonebreaker/02_kill_whirlwind.webp" alt="회전베기로 9마리 동시 처치 → 뼈 흩어짐 → 디졸브" data-cap="회전베기로 9마리 동시 처치 → 뼈 흩어짐 → 디졸브"><img class="clip" data-src="img/bonebreaker/01_minion_surround.webp" alt="Minion 무리 — 둘러싸고 번갈아 치고 빠지기" data-cap="Minion 무리 — 둘러싸고 번갈아 치고 빠지기"><img class="clip" data-src="img/bonebreaker/03_brute_charge.webp" alt="Brute — 돌진 경로 경고 → 돌진 → 넘어뜨림" data-cap="Brute — 돌진 경로 경고 → 돌진 → 넘어뜨림"><img class="clip" data-src="img/bonebreaker/05_rogue_pounce.webp" alt="Rogue — 착지 원 경고 → 덮치기 → 올라타기" data-cap="Rogue — 착지 원 경고 → 덮치기 → 올라타기"><img class="clip" data-src="img/bonebreaker/06_bomber_chain.webp" alt="폭탄병 — 자폭과 떨어진 폭탄의 연쇄 폭발" data-cap="폭탄병 — 자폭과 떨어진 폭탄의 연쇄 폭발"><div class="cdots"><button class="on" data-clip="0" aria-label="클립 1"></button><button class="" data-clip="1" aria-label="클립 2"></button><button class="" data-clip="2" aria-label="클립 3"></button><button class="" data-clip="3" aria-label="클립 4"></button><button class="" data-clip="4" aria-label="클립 5"></button></div><span class="cbadge">내가 만든 적 · 플레이 클립</span></div>
+        <div class="v on"><video id="herovid" src="video/bonebreaker-trailer.mp4" poster="video/bonebreaker-poster.jpg" autoplay muted loop playsinline controls preload="auto"></video></div>
         <div class="v" id="yt-slot"></div>
       </div>
-      <div class="caption" id="cap"><span id="capText">회전베기로 9마리 동시 처치 → 뼈 흩어짐 → 디졸브</span><a href="projects/bonebreaker.html">트레일러 · 자세히 →</a></div>
+      <div class="caption" id="cap"><span>BoneBreaker 트레일러</span><a href="projects/bonebreaker.html">BoneBreaker 자세히 →</a></div>
     </div>
   </div>
 </section>
@@ -70,7 +70,8 @@
           <h3>BoneBreaker</h3>
           <div class="myrole">적 AI · 전투 프로그래머 — 4인 팀 중 적 파트 단독</div>
           <p class="one">해골 무리를 한 번에 쓸어버리는 손맛을 위해 적 5종의 AI·스폰·연출·최적화를 만들었습니다.</p>
-          <ul class="keys"><li>적 40마리 동시 처치 최대 프레임 <b>24.6 → 14.0ms</b></li><li>스폰 자리 찾기 실패율 <b>59 → 22%</b></li><li>걷는 플레이어를 때린 공격 <b>14 → 26~29회</b></li></ul>
+          <div class="blbl">맡아서 만든 것</div>
+          <ul class="built"><li><b>적 AI 구조 · 적 5종</b><span>상태 머신 기반. Brute 돌진, Rogue 덮치기, 폭탄병 연쇄 폭발, 마법사 버프</span></li><li><b>무리 전투 AI</b><span>서는 자리와 공격 권한을 나눠 Minion이 둘러싸고 번갈아 공격</span></li><li><b>스폰 디렉터</b><span>NavMesh 경로 기반 스폰, 맵 진행률 난이도, 75초 전투 템포</span></li><li><b>피격 반응 · 사망 연출</b><span>경직·끌림·넘어짐, Rigidbody 없이 계산한 뼈 흩어짐</span></li><li><b>최적화 · 사운드</b><span>빌드 자동 벤치마크로 프레임 급등 해결, 마지막 주 게임 전체 사운드</span></li></ul>
           <div class="chips"><span class="chip">Unity 6</span><span class="chip">C#</span><span class="chip">NavMesh</span><span class="chip">FSM</span><span class="chip">Profiler</span></div>
           <div class="gbtns"><button class="btn main" data-case="frame-spike">해결한 문제 3</button><button class="btn" data-design="bonebreaker">설계 선택 4</button><a class="go" href="projects/bonebreaker.html">게임 자세히 →</a></div>
         </div>
@@ -82,7 +83,8 @@
           <h3>Shotgun and Run</h3>
           <div class="myrole">UI 프로그래머 — 4인 팀 중 UI 전 영역 단독</div>
           <p class="one">인게임 HUD부터 인벤토리·창고·제작·다이얼로그까지 UI를 혼자 만들었습니다.</p>
-          <ul class="keys"><li>ESC 한 번에 <b>가장 최근 창 하나만</b> 닫히는 팝업 스택</li><li>마지막 소모품 사용 후 <b>사격 잠김 버그</b> 해결</li><li>툴팁 호버 시 <b>반복 할당 제거</b>, 화면 밖 잘림 해결</li></ul>
+          <div class="blbl">맡아서 만든 것</div>
+          <ul class="built"><li><b>인게임 HUD</b><span>체력·아머 하트, 탄창, 대시 충전, 탈출 타이머, 빈사 비네트</span></li><li><b>인벤토리 · 창고 · 루팅</b><span>드래그 앤 드롭, 화면 밖으로 안 잘리는 툴팁, 재료 사용처 표시</span></li><li><b>쉘터 강화 · 제작</b><span>무기 파츠 강화와 소모품 제작, 창고 재료 실시간 반영</span></li><li><b>다이얼로그</b><span>타이핑 연출과 선택지, 대화 로직은 순수 C# 클래스로 분리</span></li><li><b>팝업 · 지도 · 설정</b><span>ESC 팝업 스택, 미니맵과 전체 지도, 결과창, 사운드 설정</span></li></ul>
           <div class="chips"><span class="chip">Unity 6</span><span class="chip">C#</span><span class="chip">uGUI</span><span class="chip">New Input System</span><span class="chip">ScriptableObject</span></div>
           <div class="gbtns"><button class="btn main" data-case="esc-popup-stack">해결한 문제 3</button><button class="btn" data-design="shotgun-and-run">설계 선택 4</button><a class="go" href="projects/shotgun-and-run.html">게임 자세히 →</a></div>
         </div>
@@ -233,25 +235,13 @@ if(window.matchMedia('(min-width: 961px)').matches && 'IntersectionObserver' in 
   if(h.startsWith('#case=')) openCase(h.slice(6),false);
   else if(h.length>1){ const b=document.querySelector('[data-tab="'+h.slice(1)+'"][data-group]'); if(b){ showTab(b.dataset.group,b.dataset.tab); } } })();
 
-const htabs=[...document.querySelectorAll('#tabs button')],hvs=[...document.querySelectorAll('.screen .v')],hcap=document.getElementById('cap'),hslot=document.getElementById('yt-slot');
-const clipEls=[...document.querySelectorAll('#clipbox .clip')],clipDots=[...document.querySelectorAll('#clipbox .cdots button')];
-let ci=0,ctimer=null;
-function showClip(i){ ci=(i+clipEls.length)%clipEls.length;
-  clipEls.forEach((c,k)=>{ if(k===ci&&!c.src&&c.dataset.src) c.src=c.dataset.src; c.classList.toggle('on',k===ci); });
-  clipDots.forEach((d,k)=>d.classList.toggle('on',k===ci));
-  const t=document.getElementById('capText'); if(t) t.textContent=clipEls[ci].dataset.cap; }
-function startClips(){ clearInterval(ctimer); ctimer=setInterval(()=>showClip(ci+1),6500); }
-clipDots.forEach(d=>d.onclick=()=>{showClip(+d.dataset.clip);startClips();});
-startClips();
-const hinfo=[null,["Shotgun and Run 트레일러","projects/shotgun-and-run.html","Shotgun and Run 자세히 →"]];
-const ibg=[...document.querySelectorAll('#introbg i')];
+const htabs=[...document.querySelectorAll('#tabs button')],hvs=[...document.querySelectorAll('.screen .v')],hcap=document.getElementById('cap'),hslot=document.getElementById('yt-slot'),hv=document.getElementById('herovid');
+const hinfo=[["BoneBreaker 트레일러","projects/bonebreaker.html","BoneBreaker 자세히 →"],["Shotgun and Run 트레일러","projects/shotgun-and-run.html","Shotgun and Run 자세히 →"]];
 htabs.forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
-  ibg.forEach((x,k)=>x.classList.toggle('on',k===i));
   htabs.forEach(x=>x.classList.toggle('on',x===b));hvs.forEach((v,k)=>v.classList.toggle('on',k===i));
-  if(i===0){ startClips(); hslot.innerHTML=''; hcap.innerHTML='<span id="capText">'+clipEls[ci].dataset.cap+'</span><a href="projects/bonebreaker.html">트레일러 · 자세히 →</a>'; return; }
-  clearInterval(ctimer);
-  hslot.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/wpbb_FIQQbo?autoplay=1&mute=1&loop=1&playlist=wpbb_FIQQbo&rel=0" title="Shotgun and Run 트레일러" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`; ytFallback(hslot);
-  hcap.innerHTML=`<span>${hinfo[1][0]}</span><a href="${hinfo[1][1]}">${hinfo[1][2]}</a>`;});
+  if(i===0){ hv.play().catch(()=>{}); hslot.innerHTML=''; }
+  else { hv.pause(); hslot.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/wpbb_FIQQbo?autoplay=1&mute=1&loop=1&playlist=wpbb_FIQQbo&rel=0" title="Shotgun and Run 트레일러" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`; ytFallback(hslot); }
+  hcap.innerHTML=`<span>${hinfo[i][0]}</span><a href="${hinfo[i][1]}">${hinfo[i][2]}</a>`;});
 </script>
 </body>
 </html>
