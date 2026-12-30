@@ -53,13 +53,13 @@
 <section class="caps">
   <div class="wrap">
     <div class="lbl">이런 개발자입니다 · 근거를 누르면 바로 확인할 수 있습니다</div>
-    <div class="capgrid"><div class="cap"><span class="n">01</span><h3>측정하고 고칩니다</h3><p>감으로 고치지 않습니다. 빌드에서 Profiler와 벤치마크로 원인을 찾은 뒤 고칩니다.</p><div class="ev"><button data-case="frame-spike">프레임 급등 24.6 → 14.0ms →</button><button data-case="spawn-director">스폰 실패율 59 → 22% →</button></div></div><div class="cap"><span class="n">02</span><h3>전투가 재미있게 느껴지도록</h3><p>적이 한 점에 뭉치지 않고 둘러싸서 번갈아 치게, 진행 방향 앞에서도 나오게 만들었습니다.</p><div class="ev"><button data-case="crowd-ai">무리 전투 AI →</button><a href="projects/bonebreaker.html#scenes">적 5종 플레이 클립 →</a></div></div><div class="cap"><span class="n">03</span><h3>기능이 늘어도 버티는 구조</h3><p>상태 머신, 인터페이스, 이벤트로 나눠서 새 적이나 새 팝업을 넣어도 기존 코드를 거의 건드리지 않습니다.</p><div class="ev"><a href="projects/bonebreaker.html#built">적 AI 구조 →</a><button data-case="esc-popup-stack">ESC 팝업 스택 →</button></div></div></div>
+    <div class="capgrid"><div class="cap"><span class="n">01</span><h3>측정하고 고칩니다</h3><p>감으로 고치지 않습니다. 빌드에서 Profiler와 벤치마크로 원인을 찾은 뒤 고칩니다.</p><div class="ev"><button data-case="frame-spike">프레임 급등 24.6 → 14.0ms →</button><button data-case="spawn-director">스폰 실패율 59 → 22% →</button></div></div><div class="cap"><span class="n">02</span><h3>전투가 재미있게 느껴지도록</h3><p>적이 한 점에 뭉치지 않고 둘러싸서 번갈아 치게, 진행 방향 앞에서도 나오게 만들었습니다.</p><div class="ev"><button data-case="crowd-ai">무리 전투 AI →</button><a href="projects/bonebreaker.html#scenes">적 5종 플레이 클립 →</a></div></div><div class="cap"><span class="n">03</span><h3>기능이 늘어도 버티는 구조</h3><p>상태 머신, 인터페이스, 이벤트로 나눠서 새 적이나 새 팝업을 넣어도 기존 코드를 거의 건드리지 않습니다.</p><div class="ev"><a href="projects/bonebreaker.html#design">설계 선택 4가지 →</a><button data-case="esc-popup-stack">ESC 팝업 스택 →</button></div></div></div>
   </div>
 </section>
 
 <section class="block-sec tight" id="games">
   <div class="wrap">
-    <div class="sec-title"><h2>게임과 해결한 문제</h2><span>탭으로 게임을 바꾸고, 문제를 누르면 원인·고민·코드를 이 화면에서 봅니다.</span></div>
+    <div class="sec-title"><h2>게임과 해결한 문제</h2><span>탭으로 게임을 바꾸고, 해결한 문제와 설계 선택을 이 화면에서 봅니다.</span></div>
     <div class="tabbar gtabs" role="tablist"><button role="tab" data-group="game" data-tab="bonebreaker" class="on" aria-selected="true"><b>BoneBreaker</b><small>적 AI · 전투</small></button><button role="tab" data-group="game" data-tab="shotgun-and-run" class="" aria-selected="false"><b>Shotgun and Run</b><small>UI 전 영역</small></button></div>
     <div data-group="game" data-panel="bonebreaker" class="on" role="tabpanel"><div class="gpanel">
       <div class="in">
@@ -71,7 +71,7 @@
           <p class="one">쿼터뷰 3D 액션 로그라이트. 해골 무리를 한 번에 쓸어버리는 손맛을 위해 적 5종의 AI·스폰·연출·최적화를 단독으로 만들었습니다.</p>
           <div class="stats"><div><b>5종</b><small>적 AI 단독 구현</small></div><div><b>65개</b><small>적 스크립트 · 약 1.6만 줄</small></div><div><b>약 100건</b><small>Git 커밋</small></div></div>
           <div class="chips"><span class="chip">Unity 6</span><span class="chip">C#</span><span class="chip">NavMesh</span><span class="chip">FSM</span><span class="chip">ScriptableObject</span><span class="chip">Profiler</span></div>
-          <div class="issues"><h4>이 게임에서 해결한 문제 <span style="font-weight:500;color:var(--dim)">· 누르면 이 화면에서 열립니다</span></h4>
+          <div class="issues"><div class="tabbar rtabs" role="tablist"><button role="tab" data-group="r-bonebreaker" data-tab="cases" class="on" aria-selected="true">해결한 문제 3</button><button role="tab" data-group="r-bonebreaker" data-tab="design" class="" aria-selected="false">설계 선택 4</button><span class="rhint">문제를 누르면 이 화면에서 열립니다</span></div><div data-group="r-bonebreaker" data-panel="cases" class="on" role="tabpanel">
           <button class="issue" data-case="frame-spike">
             <div class="q">적 40마리를 한 번에 잡는 순간 프레임이 튄다<small>빌드 자동 벤치마크로 원인을 찾고 조각 생성을 로딩 시점으로</small></div>
             <div class="r">24.6 → 14.0ms<small>동시 처치 최대 프레임</small></div>
@@ -86,7 +86,19 @@
             <div class="q">Minion들이 한 점에 뭉쳐 서로 길을 막는다<small>서는 자리와 공격 권한을 나누고 접근 각도를 비틀기</small></div>
             <div class="r">14 → 26~29회<small>걷는 플레이어를 때린 공격</small></div>
             <span class="ar">→</span>
-          </button></div>
+          </button></div><div data-group="r-bonebreaker" data-panel="design" class="" role="tabpanel">
+          <div class="dsn"><div class="dt">공격 판정 타이밍</div>
+            <div class="dc"><span class="alt">애니메이션 이벤트로 판정</span><span class="dar">→</span><b>타이머가 예비 동작 → 판정 → 회복을 진행</b></div>
+            <p>기획 수치를 바꿔도 모션과 판정이 어긋나지 않고, 전술 휠의 0.3배 슬로모션도 따로 처리할 필요가 없습니다. 클립 재생 속도는 공격 시간에 맞춰 계산합니다.</p></div>
+          <div class="dsn"><div class="dt">사망 연출</div>
+            <div class="dc"><span class="alt">Rigidbody 물리로 조각 날리기</span><span class="dar">→</span><b>포물선과 바닥 튕김을 직접 계산</b></div>
+            <p>수십 마리가 한꺼번에 죽어도 물리 비용과 레이어 설정 부담이 없습니다. 죽는 순간의 자세는 BakeMesh로 복사합니다.</p></div>
+          <div class="dsn"><div class="dt">다른 파트와 연결</div>
+            <div class="dc"><span class="alt">플레이어·동료 클래스를 직접 참조</span><span class="dar">→</span><b>IHealth · IStatusReceiver · IDisplaceable 인터페이스</b></div>
+            <p>다른 사람 파일을 고치지 않아도 돼서 머지 충돌이 줄었습니다. 공용 코드에 필요한 변경은 요청 메시지로 전달했습니다.</p></div>
+          <div class="dsn"><div class="dt">이동 목적지 갱신</div>
+            <div class="dc"><span class="alt">매 프레임 목적지 갱신</span><span class="dar">→</span><b>0.5m 이상 바뀔 때만, 0.25초 간격으로 갱신</b></div>
+            <p>NavMeshAgent를 만지는 곳을 EnemyMotor 하나로 모았습니다. Minion 40마리 기준 적 AI 전체 비용은 평균 약 0.08ms입니다.</p></div></div></div>
           <div class="foot"><span>2026.11.09 – 11.30 · 3주 · 4인 팀</span><a class="go" href="projects/bonebreaker.html">게임 자세히 보기 →</a></div>
         </div>
       </div></div></div><div data-group="game" data-panel="shotgun-and-run" class="" role="tabpanel"><div class="gpanel">
@@ -99,7 +111,7 @@
           <p class="one">2D 탑다운 익스트랙션 슈터. 인게임 HUD부터 인벤토리·창고·제작·다이얼로그·팝업까지 UI 전 영역을 단독으로 만들었습니다.</p>
           <div class="stats"><div><b>UI 전체</b><small>HUD부터 팝업까지 단독</small></div><div><b>180건</b><small>Git 커밋</small></div><div><b>4주</b><small>개발 기간</small></div></div>
           <div class="chips"><span class="chip">Unity 6</span><span class="chip">C#</span><span class="chip">uGUI</span><span class="chip">New Input System</span><span class="chip">Event-Driven</span><span class="chip">SO Catalog</span></div>
-          <div class="issues"><h4>이 게임에서 해결한 문제 <span style="font-weight:500;color:var(--dim)">· 누르면 이 화면에서 열립니다</span></h4>
+          <div class="issues"><div class="tabbar rtabs" role="tablist"><button role="tab" data-group="r-shotgun-and-run" data-tab="cases" class="on" aria-selected="true">해결한 문제 3</button><button role="tab" data-group="r-shotgun-and-run" data-tab="design" class="" aria-selected="false">설계 선택 4</button><span class="rhint">문제를 누르면 이 화면에서 열립니다</span></div><div data-group="r-shotgun-and-run" data-panel="cases" class="on" role="tabpanel">
           <button class="issue" data-case="esc-popup-stack">
             <div class="q">ESC 한 번에 창이 전부 닫히고 일시정지까지 열린다<small>팝업 LIFO 스택으로 ESC 처리를 한 곳에 모으기</small></div>
             <div class="r">LIFO 스택<small>ESC 처리를 한 곳으로</small></div>
@@ -114,7 +126,19 @@
             <div class="q">툴팁이 화면 밖으로 잘리고 호버마다 GC가 생긴다<small>피벗 자동 반전과 리스트·문자열 버퍼 재사용</small></div>
             <div class="r">Zero-GC 호버<small>리스트·문자열 반복 할당 제거</small></div>
             <span class="ar">→</span>
-          </button></div>
+          </button></div><div data-group="r-shotgun-and-run" data-panel="design" class="" role="tabpanel">
+          <div class="dsn"><div class="dt">대화 진행 로직</div>
+            <div class="dc"><span class="alt">MonoBehaviour 한 클래스에 대사·선택지·연출을 모두</span><span class="dar">→</span><b>순수 C# DialogueSession + 인터페이스 5개</b></div>
+            <p>씬 없이도 대화 진행을 검증할 수 있고, 타이핑 연출이나 일시정지 방식은 구현체만 바꿔 교체합니다.</p></div>
+          <div class="dsn"><div class="dt">HUD와 게임 로직 연결</div>
+            <div class="dc"><span class="alt">UI가 PlayerDash 같은 로직 스크립트를 직접 참조·수정</span><span class="dar">→</span><b>DashStarted · DashCharged 이벤트 구독</b></div>
+            <p>다른 클라이언트 팀원의 코드를 고치지 않고 HUD를 붙여서 작업이 부딪히지 않았습니다.</p></div>
+          <div class="dsn"><div class="dt">입력 처리</div>
+            <div class="dc"><span class="alt">인벤토리·퀵슬롯이 매 프레임 Update에서 입력 확인</span><span class="dar">→</span><b>InputAction 이벤트 구독</b></div>
+            <p>입력이 들어올 때만 처리해서, 매 프레임 키를 확인하던 코드를 없앴습니다.</p></div>
+          <div class="dsn"><div class="dt">무기 파츠 데이터</div>
+            <div class="dc"><span class="alt">UI 코드에 파츠 정보를 직접 적기</span><span class="dar">→</span><b>WeaponUpgradeCatalogSO로 옮김</b></div>
+            <p>파츠를 바꾸거나 추가할 때 UI 코드는 그대로 두고 데이터만 고칩니다. 툴팁의 재료 사용처도 같은 카탈로그를 거꾸로 조회합니다.</p></div></div></div>
           <div class="foot"><span>2026.09.17 – 10.14 · 4주 · 기획 1 · 클라이언트 3</span><a class="go" href="projects/shotgun-and-run.html">게임 자세히 보기 →</a></div>
         </div>
       </div></div></div>
